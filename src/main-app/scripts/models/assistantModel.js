@@ -79,6 +79,19 @@ export function assistantModel() {
     let reading = false
     let readAgain = false
     let readTimer = null
+    // Live packets seen while a send or conversation read is in flight, so its request can be read once it is followed
+    const catchers = []
+
+    function openCatcher() {
+        const catcher = { ids: new Set(), any: false }
+        catchers.push(catcher)
+        return catcher
+    }
+
+    function closeCatcher(catcher) {
+        const i = catchers.indexOf(catcher)
+        if (i >= 0) catchers.splice(i, 1)
+    }
 
     async function loadAccount() {
         try {
@@ -105,24 +118,26 @@ export function assistantModel() {
 
     // ── Conversation ──
 
-    function applyConversation(conversation) {
+    function applyConversation(conversation, catcher) {
         state.messages = conversation?.messages || []
         state.conversationLoaded = true
         state.conversationError = false
         const last = [...state.messages].reverse().find(m => m.role === 'assistant')
-        if (last?.status === 'working' && last.request_id) track(last.request_id)
+        if (last?.status === 'working' && last.request_id) follow(last.request_id, catcher)
     }
 
     function loadConversation() {
         if (conversationPromise) return conversationPromise
         state.conversationLoading = true
+        const catcher = openCatcher()
         conversationPromise = getAssistantConversation()
-            .then(data => applyConversation(data.conversation))
+            .then(data => applyConversation(data.conversation, catcher))
             .catch(err => {
                 if (err.code === 'assistant_disabled') onDisabled()
                 else state.conversationError = true
             })
             .finally(() => {
+                closeCatcher(catcher)
                 state.conversationLoading = false
                 conversationPromise = null
             })
@@ -168,6 +183,7 @@ export function assistantModel() {
         state.creditCard = null
         const pending = { id: `pending-${++tempId}`, role: 'user', text: pastedText ? `${text}\n${pastedText}` : text }
         state.messages.push(pending)
+        const catcher = openCatcher()
         try {
             const data = await sendAssistantMessage({ text, pastedText, place })
             state.messages = state.messages.filter(m => m.id !== pending.id)
@@ -177,12 +193,13 @@ export function assistantModel() {
             upsertMessage(data.assistant_message)
             if (state.account) state.account.has_conversation = true
             state.disabled = false
-            track(requestId)
+            follow(requestId, catcher)
         } catch (err) {
             state.messages = state.messages.filter(m => m.id !== pending.id)
             state.draft = pending.text
             onSendError(err)
         } finally {
+            closeCatcher(catcher)
             state.sending = false
         }
     }
@@ -211,6 +228,13 @@ export function assistantModel() {
     function track(id) {
         state.requestId = id
         state.stopping = false
+    }
+
+    // A packet of this request that arrived before it was followed is read now; a tracked one was read by the subscriber
+    function follow(id, catcher) {
+        const wasTracked = String(state.requestId) === String(id)
+        track(id)
+        if (!wasTracked && (catcher.any || catcher.ids.has(String(id)))) scheduleRead()
     }
 
     function untrack() {
@@ -250,10 +274,26 @@ export function assistantModel() {
         }
     }
 
-    liveClient.subscribe(changes => {
-        if (!state.requestId || !touchesRequest(changes, state.requestId)) return
+    function scheduleRead() {
         clearTimeout(readTimer)
         readTimer = setTimeout(readRequest, READ_DEBOUNCE_MS)
+    }
+
+    function catchChanges(changes) {
+        for (const catcher of catchers) {
+            if (!changes) catcher.any = true
+            else for (const c of changes) {
+                if (c.entity !== 'ai_request') continue
+                if (c.id === null) catcher.any = true
+                else catcher.ids.add(String(c.id))
+            }
+        }
+    }
+
+    liveClient.subscribe(changes => {
+        catchChanges(changes)
+        if (!state.requestId || !touchesRequest(changes, state.requestId)) return
+        scheduleRead()
     })
 
     function onRequestEnded(data) {
@@ -352,6 +392,7 @@ export function assistantModel() {
 
     function reset() {
         untrack()
+        catchers.length = 0
         Object.assign(state, {
             account: null,
             accountError: false,
