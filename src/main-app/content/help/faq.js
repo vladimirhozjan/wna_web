@@ -164,7 +164,7 @@ export const faq = [
   {
     question: 'Can I set due dates and deferred dates?',
     answer:
-      'Yes. On any action\'s detail page, expand the Dates section. You can set a due date with an optional time for hard deadlines. You can also defer an action with either "Scheduled for" (a specific date, time, and duration that appears on your Calendar) or "Start after" (a tickler date that hides the action until that day, then surfaces it in Next Actions). Note: scheduled dates and due dates are mutually exclusive — setting one clears the other. Start-after dates and due dates can coexist.',
+      'Yes. On any action\'s detail page, expand the Dates section. You can set a due date with an optional time for hard deadlines. You can also defer an action with either "Scheduled for" (a specific date, time, and duration that appears on your Calendar) or "Start after" (a tickler date that hides the action until that day, then surfaces it in Next Actions). An action also appears in Today on its due day, even while its start-after date is still ahead. Note: scheduled dates and due dates are mutually exclusive — setting one clears the other. Start-after dates and due dates can coexist.',
   },
   {
     question: 'How does the Calendar work?',
