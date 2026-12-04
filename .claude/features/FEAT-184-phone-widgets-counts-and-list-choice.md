@@ -59,7 +59,7 @@ Execution: independent; no data, no backend dependency.
 
 
 ## Checklist
-- [ ] **W1** `content/legal/privacy.md`: the Android and iPhone widget sentences and `**Last updated:**` per parent § Legal impact (Privacy Policy only; ToS unchanged, no `terms_version` bump).
-- [ ] **W2** `content/help/faq.js` (`BOTH_LIVE` answer) and `content/help/gettingStarted.js` (Android entry) per parent § Help impact.
-- [ ] Landing / Pricing: `[NA]` — parent § Landing / Pricing impact is n/a (no widget mention, no tier change).
-- [ ] Screens: `[NA]` — parent § Screens changes phone widgets only; no web UI.
+- [x] **W1** — `src/main-app/content/legal/privacy.md:442` (Android: Overdue, Today and Next counts; lock screen = these counts or a quick-add button), `:444` (iPhone copy: Overdue, Today and Next counts), `:3` Last updated December 4, 2026 (= ship date, already set); ToS untouched. Prerendered `/legal/privacy` shows both sentences. — `content/legal/privacy.md`: the Android and iPhone widget sentences and `**Last updated:**` per parent § Legal impact (Privacy Policy only; ToS unchanged, no `terms_version` bump).
+- [x] **W2** — `src/main-app/content/help/faq.js:411` ("…from the Share menu and a lock-screen widget"), `src/main-app/content/help/gettingStarted.js:51` ("add the Overview and Today widgets to your home screen and Quick Add to your lock screen"); iPhone entry and `APP_LIVE` answer unchanged. — `content/help/faq.js` (`BOTH_LIVE` answer) and `content/help/gettingStarted.js` (Android entry) per parent § Help impact.
+- [NA] Landing / Pricing: — parent § Landing / Pricing impact is n/a (no widget mention, no tier change).
+- [NA] Screens: — parent § Screens changes phone widgets only; no web UI.
