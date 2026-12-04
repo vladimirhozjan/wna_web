@@ -408,6 +408,14 @@ export const faq = [
         ? 'Yes. On iPhone, get the WhatsNextAction app from the App Store: it works offline, captures from the Share menu, widgets, Siri and Apple Watch, and uses the same account as the web. On iPad, Android and computers, WhatsNextAction is a web app that works in any modern browser, and you can install it so it opens like an app: on Android (Chrome) use ⋮ → Install app or Add to Home screen, on a Mac (Safari) use File → Add to Dock, and in desktop Chrome or Edge use the install icon in the address bar. The installed web app also opens without a connection, so you can keep capturing into your Inbox offline, and on Android it appears in the Share menu of other apps.'
         : 'Yes. WhatsNextAction is a responsive web application that works on any device with a modern browser. On mobile you get a slide-in navigation drawer, bottom action sheets for dropdowns and selects, full-screen modals, and touch-friendly controls. The Quick Add button becomes a floating button in the bottom-right corner. Action buttons are always visible on touch devices without needing to hover. You can also install WhatsNextAction on your home screen so it opens like an app: on Android (Chrome) use ⋮ → Install app or Add to Home screen, on iPhone/iPad (Safari) use Share → Add to Home Screen, on a Mac (Safari) use File → Add to Dock, and in desktop Chrome or Edge use the install icon in the address bar. The installed app also opens without a network connection, so you can keep capturing into your Inbox offline. On Android the installed app also appears in the Share menu of other apps, so you can share into your Inbox from any app.',
   },
+  ...(APP_LIVE ? [{
+    question: 'Why do my widgets or the app icon badge show old numbers?',
+    answer:
+      'They update by themselves within a few minutes after a change on the web, on another device or through a connected AI app, as long as notifications are on in the app on that phone. With notifications off, they update when you open the app. '
+      + (BOTH_LIVE
+        ? 'On iPhone, in Low Power Mode or after you swiped the app away, the update waits until you next open the app; on Android, battery saver can delay it. The app icon badge, showing your overdue actions, is on iPhone only.'
+        : 'In Low Power Mode or after you swiped the app away, the update waits until you next open the app. The app icon badge shows your overdue actions.'),
+  }] : []),
   {
     question: 'Are there keyboard shortcuts?',
     answer:
