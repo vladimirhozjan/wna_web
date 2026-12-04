@@ -776,7 +776,8 @@ async function onMoveTo(destination) {
         deferType: 'scheduled',
         deferDate: scheduleData.date,
         deferTime: scheduleData.time || null,
-        deferDuration: scheduleData.duration || null
+        deferDuration: scheduleData.duration || null,
+        reminders: scheduleData.reminders
       })
       statsModel().refreshStats()
       toaster.success(`"${truncateTitle(item.value.title)}" moved to Calendar`)

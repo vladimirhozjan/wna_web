@@ -257,6 +257,7 @@ const comparisonRows = [
   { feature: 'Project templates',   free: '3',           pro: 'Unlimited',  team: 'Unlimited' },
   { feature: 'Tags',                free: '10',          pro: 'Unlimited',  team: 'Unlimited' },
   { feature: 'Recurring actions',   free: false,         pro: true,         team: true },
+  { feature: 'Reminders on scheduled actions', free: true, pro: true, team: true },
   { feature: 'Horizons of Focus',   free: true,          pro: true,         team: true },
   { feature: 'Project brainstorm (Natural Planning)', free: true, pro: true, team: true },
   { feature: 'Reference files',     free: 'View only · Full in Google Drive', pro: 'Full', team: 'Full' },

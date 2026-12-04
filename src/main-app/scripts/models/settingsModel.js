@@ -14,6 +14,8 @@ const DEFAULTS = {
         business_hours_end: '17:00',
         business_days: ['mon', 'tue', 'wed', 'thu', 'fri'],
         week_start: 'mon',
+        reminder_timed: null,
+        reminder_all_day: null,
     },
     tags: {
         presets: [],
@@ -49,6 +51,9 @@ export function settingsModel() {
         businessHoursEnd: 17,
         businessDays: [1, 2, 3, 4, 5], // 0=Sun, 1=Mon, ...
         weekStart: 'mon',
+        // Default reminders (null = none): {minutes_before, channel} / {days_before, at, channel}
+        reminderTimed: null,
+        reminderAllDay: null,
 
         // Tag settings
         tagPresets: [],
@@ -80,6 +85,8 @@ export function settingsModel() {
             businessHoursEnd: false,
             businessDays: false,
             weekStart: false,
+            reminderTimed: false,
+            reminderAllDay: false,
             tagPresets: false,
             reviewEnabled: false,
             reviewTemplateId: false,
@@ -122,6 +129,8 @@ export function settingsModel() {
             state.businessHoursEnd = parseHour(settings.calendar.business_hours_end)
             state.businessDays = dayNamesToNumbers(settings.calendar.business_days)
             state.weekStart = settings.calendar.week_start || DEFAULTS.calendar.week_start
+            state.reminderTimed = settings.calendar.reminder_timed ?? DEFAULTS.calendar.reminder_timed
+            state.reminderAllDay = settings.calendar.reminder_all_day ?? DEFAULTS.calendar.reminder_all_day
         }
         if (settings.tags) {
             state.tagPresets = Array.isArray(settings.tags.presets) ? settings.tags.presets : []
@@ -306,6 +315,27 @@ export function settingsModel() {
         }
     }
 
+    // kind: 'timed' | 'allDay'; value null = no default
+    async function setReminderDefault(kind, value) {
+        const key = kind === 'allDay' ? 'reminderAllDay' : 'reminderTimed'
+        const oldValue = state[key]
+        state[key] = value
+        state.saving[key] = true
+        try {
+            await save('calendar', { [kind === 'allDay' ? 'reminder_all_day' : 'reminder_timed']: value })
+        } catch (err) {
+            state[key] = oldValue
+            throw err
+        } finally {
+            state.saving[key] = false
+        }
+    }
+
+    // Default reminders in the editor's shape
+    function getReminderDefaults() {
+        return { timed: state.reminderTimed, allDay: state.reminderAllDay }
+    }
+
     // Update tag settings
     async function setTagPresets(value) {
         const oldValue = [...state.tagPresets]
@@ -443,6 +473,8 @@ export function settingsModel() {
         setBusinessHoursEnd,
         setBusinessDays,
         setWeekStart,
+        setReminderDefault,
+        getReminderDefaults,
         setTagPresets,
         setReviewEnabled,
         setHorizonsEnabled,

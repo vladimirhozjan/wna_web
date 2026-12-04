@@ -94,7 +94,8 @@ We automatically collect certain technical data when you use the Service:
 
 Your application settings are stored to provide a personalized experience:
 
-- Calendar preferences (week start day, time format, business hours)
+- Calendar preferences (week start day, time format, business hours, default reminders)
+- Reminders you set on scheduled actions (when and how each one reaches you)
 - Display preferences (view modes, item positioning, theme)
 - Tag presets and context filters
 - Notification preferences (email and device notification toggles per event)
@@ -199,7 +200,7 @@ We use your personal data exclusively for the following purposes:
 - **Authentication and security** - verifying your identity, managing login sessions, detecting unauthorized access
 - **Account communications** - sending password reset emails, email verification, login alerts, security notifications (including when a new AI app is connected to your account), subscription and payment notices, and service notices (such as changes to these terms, maintenance, and security matters); security alerts and failed payments also go as notifications to the devices where you turned notifications on
 - **Product announcements** - occasional emails about new features and product news (you can opt out in notification settings)
-- **Task notifications** - sending optional reminders by email and as notifications on your devices, such as tasks due today, daily next-action summaries, and project nudges (controllable via notification settings)
+- **Task notifications** - sending optional reminders by email and as notifications on your devices, such as tasks due today, daily next-action summaries, and project nudges (controllable via notification settings), and the reminders you set on scheduled actions, sent at the moment you chose by email or as a notification on your devices (you change or remove them on the action)
 - **Collaboration** - enabling delegation and shared projects with the connections you choose (Team plan), and sending updates about delegations, shared projects and connections by email and as notifications on your devices (controllable via notification settings)
 - **AI assistant** - carrying out the requests you give the AI assistant on your data
 - **Subscription management** - processing payments, issuing invoices, managing plan tiers and feature access

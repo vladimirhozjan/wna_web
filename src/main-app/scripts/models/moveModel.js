@@ -14,6 +14,7 @@ export function moveModel() {
         date: '',
         time: null,
         duration: null,
+        reminders: undefined,    // set by the dialog on confirm; undefined = the server's default
         // Waiting fields
         waitingFor: '',          // free text (always reflects label of picked value)
         waitingDelegate: null,   // null | {kind:'connection', userId, email, label} | {kind:'text', value}
@@ -31,13 +32,15 @@ export function moveModel() {
             state.date = options.date || formatDate(new Date())
             state.time = options.time || null
             state.duration = options.duration ?? null
+            state.reminders = undefined
             state.visible = true
 
             state.onConfirm = () => {
                 const result = {
                     date: state.date,
                     time: state.time || null,
-                    duration: state.time ? (state.duration || 30) : null
+                    duration: state.time ? (state.duration || 30) : null,
+                    reminders: state.reminders,
                 }
                 state.visible = false
                 resolve(result)

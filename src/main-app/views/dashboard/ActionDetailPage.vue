@@ -350,6 +350,37 @@
               </div>
             </div>
 
+            <!-- Reminders (scheduled actions, the doer only) -->
+            <div v-if="showReminders" class="detail-date-row" data-testid="detail-reminders">
+              <label class="text-body-s fw-semibold detail-date-label">
+                Reminders
+                <span v-if="isSharedAction" class="detail-tag-private-hint">Only you get these</span>
+              </label>
+              <div v-if="editingField !== 'reminders'" class="detail-section-wrapper">
+                <p
+                    v-if="!action.reminders?.length"
+                    class="text-body-m detail-section-content detail-section-content--empty"
+                    @click="startRemindersEdit"
+                >Add a reminder...</p>
+                <p v-else class="text-body-m detail-section-content detail-reminders" @click="startRemindersEdit">
+                  <span v-for="(r, i) in action.reminders" :key="i" class="detail-reminder" data-testid="detail-reminder">{{ reminderSummary(r, is12h) }}<span v-if="reminderStatusLabel(r)" class="detail-reminder-status"> · {{ reminderStatusLabel(r) }}</span></span>
+                </p>
+              </div>
+              <div v-else class="detail-date-edit-wrapper" @keyup.esc="cancelEdit">
+                <ReminderInput
+                    v-model="editReminders"
+                    :all-day="!action.scheduled_time"
+                    :date="action.scheduled_date"
+                    :time="action.scheduled_time"
+                    :disabled="savingField === 'reminders'"
+                />
+                <div class="detail-section-actions">
+                  <Btn variant="primary" size="sm" :loading="savingField === 'reminders'" @mousedown.prevent @click="saveReminders">Save</Btn>
+                  <Btn variant="secondary" size="sm" :disabled="savingField === 'reminders'" @mousedown.prevent @click="cancelEdit">Cancel</Btn>
+                </div>
+              </div>
+            </div>
+
             <!-- Start Date -->
             <div class="detail-date-row">
               <label class="text-body-s fw-semibold detail-date-label">Start</label>
@@ -457,6 +488,7 @@ import TagInput from '../../components/TagInput.vue'
 import CommentSection from '../../components/CommentSection.vue'
 import AttachmentSection from '../../components/AttachmentSection.vue'
 import DateTimeInput from '../../components/DateTimeInput.vue'
+import ReminderInput from '../../components/ReminderInput.vue'
 import UserAvatar from '../../components/UserAvatar.vue'
 import { nextActionModel } from '../../scripts/models/nextActionModel.js'
 import { usePlacePart } from '../../scripts/models/assistantPlace.js'
@@ -492,6 +524,7 @@ import { settingsModel } from '../../scripts/models/settingsModel.js'
 import { useAutoGrow } from '../../scripts/core/useAutoGrow.js'
 import { useOverflowFit } from '../../scripts/core/useOverflowFit.js'
 import { formatDate as toDateStr } from '../../scripts/core/dateUtils.js'
+import { reminderSummary, reminderStatusLabel, toWriteReminders } from '../../scripts/core/reminders.js'
 import Spinner from '../../components/Spinner.vue'
 import EmptyState from '../../components/EmptyState.vue'
 import { liveClient, onLivePacket } from '../../scripts/core/liveClient.js'
@@ -551,6 +584,7 @@ const dateEdit = ref({ date: '', time: null, duration: null })
 const scheduledDateInput = ref(null)
 const startDateInput = ref(null)
 const dueDateInput = ref(null)
+const editReminders = ref([])
 
 // Navigation state
 const currentPosition = ref(0)
@@ -764,6 +798,16 @@ const isStartDueDisabled = computed(() =>
   !!action.value?.scheduled_date
 )
 
+// Reminders go to the doer: the owner, or on a shared project the assignee (read-only members can't set them)
+const showReminders = computed(() => {
+  const a = action.value
+  if (!a?.scheduled_date || !isActive.value || a.state === 'TRASH') return false
+  if (!isSharedAction.value) return true
+  return !!isAssignedToMe.value && !!viewerRole.value && viewerRole.value !== 'read_only'
+})
+
+const is12h = computed(() => settings.getCalendarSettings().timeFormat === '12h')
+
 const scheduledDisplay = computed(() => {
   if (!action.value?.scheduled_date) return 'Not set'
   let display = formatDateTimeDisplay(action.value.scheduled_date, action.value.scheduled_time)
@@ -785,6 +829,8 @@ const datesSummary = computed(() => {
     if (action.value.scheduled_time && action.value.scheduled_duration) {
       s += ` (${action.value.scheduled_duration} min)`
     }
+    const count = showReminders.value ? action.value.reminders?.length || 0 : 0
+    if (count) s += ` · ${count} reminder${count === 1 ? '' : 's'}`
     parts.push(s)
   }
   if (action.value?.start_date) {
@@ -1150,7 +1196,7 @@ async function onMoveTo(newState) {
     action.value.scheduled_duration = scheduleData.duration
 
     try {
-      await deferAction(itemId, 'scheduled', scheduleData.date, scheduleData.time, scheduleData.duration)
+      await deferAction(itemId, 'scheduled', scheduleData.date, scheduleData.time, scheduleData.duration, scheduleData.reminders)
       statsModel().refreshStats()
       const title = truncateTitle(action.value.title)
       undo.record({ op: 'move', item: snapshot, title, to: 'CALENDAR', message: `"${title}" moved to Calendar` })
@@ -1388,6 +1434,7 @@ async function saveScheduledField() {
     await deferAction(action.value.id, 'scheduled', newDate, newTime, duration)
     statsModel().refreshStats()
     editingField.value = null
+    refreshReminders()
   } catch (err) {
     action.value.scheduled_date = oldScheduledDate
     action.value.scheduled_time = oldScheduledTime
@@ -1419,12 +1466,43 @@ async function clearScheduledField() {
     statsModel().refreshStats()
     editingField.value = null
     dateEdit.value = { date: '', time: null, duration: null }
+    refreshReminders()
   } catch (err) {
     action.value.scheduled_date = oldScheduledDate
     action.value.scheduled_time = oldScheduledTime
     action.value.scheduled_duration = oldScheduledDuration
     action.value.state = oldState
     toaster.push(err.message || 'Failed to clear scheduled date')
+  } finally {
+    savingField.value = null
+  }
+}
+
+function startRemindersEdit() {
+  if (savingField.value) return
+  editingField.value = 'reminders'
+  editReminders.value = (action.value.reminders || []).map(r => ({ ...r }))
+}
+
+// The server moves, converts or drops reminders with the schedule: show what it kept
+async function refreshReminders() {
+  const id = action.value?.id
+  if (!id) return
+  try {
+    const data = await apiClient.getAction(id)
+    if (action.value?.id === id) action.value.reminders = data.reminders || []
+  } catch { /* the live re-read catches up */ }
+}
+
+async function saveReminders() {
+  if (editingField.value !== 'reminders' || savingField.value) return
+  savingField.value = 'reminders'
+  try {
+    await apiClient.updateAction(action.value.id, { reminders: toWriteReminders(editReminders.value) })
+    await refreshReminders()
+    editingField.value = null
+  } catch (err) {
+    toaster.push(err?.fromServer ? err.message : 'Couldn\'t save your reminders. Check your connection and try again.')
   } finally {
     savingField.value = null
   }
@@ -2410,6 +2488,16 @@ async function onActivate() {
 .detail-assignee-chip__unassigned {
   color: var(--color-text-tertiary);
   font-style: italic;
+}
+
+.detail-reminders {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.detail-reminder-status {
+  color: var(--color-text-tertiary);
 }
 
 .detail-tag-private-hint {

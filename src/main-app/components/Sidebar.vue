@@ -662,45 +662,46 @@ async function onDropToCalendar(data) {
         deferType: 'scheduled',
         deferDate: scheduleData.date,
         deferTime: scheduleData.time || null,
-        deferDuration: scheduleData.duration || null
+        deferDuration: scheduleData.duration || null,
+        reminders: scheduleData.reminders
       });
     } else if (data.sourceType === 'action') {
-      await apiClient.deferAction(data.id, 'scheduled', scheduleData.date, scheduleData.time, scheduleData.duration);
+      await apiClient.deferAction(data.id, 'scheduled', scheduleData.date, scheduleData.time, scheduleData.duration, scheduleData.reminders);
       undoable = true;
     } else if (data.sourceType === 'project') {
       // Confirmation already shown above
       const result = await apiClient.transformProjectToAction(data.id);
-      await apiClient.deferAction(result.id, 'scheduled', scheduleData.date, scheduleData.time, scheduleData.duration);
+      await apiClient.deferAction(result.id, 'scheduled', scheduleData.date, scheduleData.time, scheduleData.duration, scheduleData.reminders);
     } else if (data.sourceType === 'someday') {
       if (data.type === 'STUFF') {
         await apiClient.clarifyToAction(data.id, {
           title: data.title, description: data.description || '',
           deferType: 'scheduled', deferDate: scheduleData.date,
-          deferTime: scheduleData.time || null, deferDuration: scheduleData.duration || null
+          deferTime: scheduleData.time || null, deferDuration: scheduleData.duration || null, reminders: scheduleData.reminders
         });
       } else if (data.type === 'ACTION') {
         await apiClient.activateAction(data.id);
-        await apiClient.deferAction(data.id, 'scheduled', scheduleData.date, scheduleData.time, scheduleData.duration);
+        await apiClient.deferAction(data.id, 'scheduled', scheduleData.date, scheduleData.time, scheduleData.duration, scheduleData.reminders);
         undoable = true;
       } else if (data.type === 'PROJECT') {
         // Confirmation already shown above
         const result = await apiClient.transformProjectToAction(data.id);
-        await apiClient.deferAction(result.id, 'scheduled', scheduleData.date, scheduleData.time, scheduleData.duration);
+        await apiClient.deferAction(result.id, 'scheduled', scheduleData.date, scheduleData.time, scheduleData.duration, scheduleData.reminders);
       } else return;
     } else if (data.sourceType === 'completed') {
       if (data.type === 'STUFF') {
         await apiClient.clarifyToAction(data.id, {
           title: data.title, description: data.description || '',
           deferType: 'scheduled', deferDate: scheduleData.date,
-          deferTime: scheduleData.time || null, deferDuration: scheduleData.duration || null
+          deferTime: scheduleData.time || null, deferDuration: scheduleData.duration || null, reminders: scheduleData.reminders
         });
       } else if (data.type === 'ACTION') {
         await apiClient.uncompleteAction(data.id);
-        await apiClient.deferAction(data.id, 'scheduled', scheduleData.date, scheduleData.time, scheduleData.duration);
+        await apiClient.deferAction(data.id, 'scheduled', scheduleData.date, scheduleData.time, scheduleData.duration, scheduleData.reminders);
       } else if (data.type === 'PROJECT') {
         // Confirmation already shown above
         const result = await apiClient.transformProjectToAction(data.id);
-        await apiClient.deferAction(result.id, 'scheduled', scheduleData.date, scheduleData.time, scheduleData.duration);
+        await apiClient.deferAction(result.id, 'scheduled', scheduleData.date, scheduleData.time, scheduleData.duration, scheduleData.reminders);
       } else return;
     } else {
       return;

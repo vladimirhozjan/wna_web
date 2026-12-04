@@ -183,6 +183,33 @@
           </div>
         </div>
 
+        <!-- Reminders: every new occurrence gets them (scheduled templates only) -->
+        <div v-if="dateType === 'scheduled'" class="detail-section-area" data-testid="recurring-reminders">
+          <label class="text-body-s fw-semibold detail-section-label">Reminders</label>
+          <p class="text-footnote detail-date-type-hint detail-reminders-caption">Every new occurrence gets these reminders.</p>
+          <div class="detail-section-wrapper">
+            <p
+                v-if="editingField !== 'reminders' && !template.reminders?.length"
+                class="text-body-m detail-section-content detail-section-content--empty"
+                @click="startRemindersEdit"
+            >Add a reminder...</p>
+            <p v-else-if="editingField !== 'reminders'" class="text-body-m detail-section-content detail-reminders" @click="startRemindersEdit">
+              <span v-for="(r, i) in template.reminders" :key="i" data-testid="recurring-reminder">{{ reminderSummary(r, is12h) }}</span>
+            </p>
+            <div v-else class="detail-reminders-edit" @keyup.esc="cancelEdit">
+              <ReminderInput
+                  v-model="editReminders"
+                  :all-day="!template.scheduled_time"
+                  :disabled="savingField === 'reminders'"
+              />
+              <div class="detail-section-actions">
+                <Btn variant="primary" size="sm" :loading="savingField === 'reminders'" @mousedown.prevent @click="saveReminders">Save</Btn>
+                <Btn variant="secondary" size="sm" :disabled="savingField === 'reminders'" @mousedown.prevent @click="cancelEdit">Cancel</Btn>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Tags section -->
         <div class="detail-section-area">
           <label class="text-body-s fw-semibold detail-section-label">Tags</label>
@@ -235,6 +262,7 @@ import Btn from '../../components/Btn.vue'
 import TagInput from '../../components/TagInput.vue'
 import RecurrenceInput from '../../components/RecurrenceInput.vue'
 import DateTimeInput from '../../components/DateTimeInput.vue'
+import ReminderInput from '../../components/ReminderInput.vue'
 import RecurringIcon from '../../assets/RecurringIcon.vue'
 import ActionIcon from '../../assets/ActionIcon.vue'
 import { recurringModel } from '../../scripts/models/recurringModel.js'
@@ -245,6 +273,8 @@ import { tagModel } from '../../scripts/models/tagModel.js'
 import { shortcutModel } from '../../scripts/core/shortcutModel.js'
 import { useAutoGrow } from '../../scripts/core/useAutoGrow.js'
 import { formatShortDate } from '../../scripts/core/dateUtils.js'
+import { reminderSummary, toWriteReminders } from '../../scripts/core/reminders.js'
+import { settingsModel } from '../../scripts/models/settingsModel.js'
 import Spinner from '../../components/Spinner.vue'
 import EmptyState from '../../components/EmptyState.vue'
 import { onLivePacket } from '../../scripts/core/liveClient.js'
@@ -280,6 +310,9 @@ useAutoGrow(descriptionInput)
 const actionLoading = ref(null)
 const editTags = ref([])
 const editTitle = ref('')
+const editReminders = ref([])
+const settings = settingsModel()
+const is12h = computed(() => settings.getCalendarSettings().timeFormat === '12h')
 const detailBodyRef = ref(null)
 
 const dateType = computed(() => template.value.date_type || 'scheduled')
@@ -439,6 +472,26 @@ async function saveTags() {
   }
 }
 
+function startRemindersEdit() {
+  if (savingField.value) return
+  editingField.value = 'reminders'
+  editReminders.value = (template.value.reminders || []).map(r => ({ ...r }))
+}
+
+async function saveReminders() {
+  if (editingField.value !== 'reminders' || savingField.value) return
+  savingField.value = 'reminders'
+  try {
+    await updateRecurring(template.value.id, { reminders: toWriteReminders(editReminders.value) })
+    await loadTemplate()
+    editingField.value = null
+  } catch (err) {
+    toaster.push(err?.fromServer ? err.message : 'Couldn\'t save your reminders. Check your connection and try again.')
+  } finally {
+    savingField.value = null
+  }
+}
+
 async function onRecurrenceChanged(newRule) {
   // Skip no-op saves (e.g. choosing "Until date" before a date is set re-emits the same rule)
   if (newRule === (template.value.recurrence_rule || '')) return
@@ -479,6 +532,7 @@ async function onDateTypeChanged(newType) {
 
   try {
     await updateRecurring(template.value.id, { date_type: newType })
+    loadTemplate().catch(() => {})
   } catch {
     Object.assign(template.value, old)
     toaster.push('Failed to save timing mode')
@@ -521,6 +575,7 @@ async function onTimeChanged(time) {
       template.value.scheduled_duration = null
     }
     await updateRecurring(template.value.id, patch)
+    loadTemplate().catch(() => {})
   } catch {
     template.value.scheduled_time = oldTime
     template.value.scheduled_duration = oldDuration
@@ -911,6 +966,23 @@ function formatDate(dateStr) {
 .detail-date-type-hint {
   color: var(--color-text-tertiary);
   margin: 0;
+}
+
+/* ── Reminders section ── */
+.detail-reminders-caption {
+  margin-bottom: 4px;
+}
+
+.detail-reminders {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.detail-reminders-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 /* ── Tags section ── */

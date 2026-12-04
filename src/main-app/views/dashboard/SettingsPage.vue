@@ -494,6 +494,23 @@
                     </div>
                   </div>
                 </div>
+
+                <div v-for="row in reminderDefaultRows" :key="row.kind" class="settings-row settings-row--column" :data-testid="row.testid">
+                  <div class="notif-row-text">
+                    <span class="settings-label">{{ row.label }}</span>
+                    <p class="text-body-s settings-hint">{{ row.hint }}</p>
+                  </div>
+                  <div class="settings-control" :class="{ 'settings-control--saving': settings.state.saving[row.key] }">
+                    <span v-if="settings.state.saving[row.key]" class="settings-saving-spinner"><Spinner :size="18" class="settings-saving-spin" /></span>
+                    <ReminderInput
+                        single
+                        :all-day="row.kind === 'allDay'"
+                        :model-value="settings.state[row.key] ? [settings.state[row.key]] : []"
+                        :disabled="settings.state.saving[row.key]"
+                        @update:model-value="onReminderDefault(row.kind, $event)"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -584,7 +601,7 @@
                     </div>
                   </template>
 
-                  <p class="text-caption color-text-tertiary settings-info-note">The bell is always on. Security alerts and failed payments can't be turned off — they always come by email and to every device with notifications on. Service notices (terms, maintenance, security) always come by email.</p>
+                  <p class="text-caption color-text-tertiary settings-info-note">The bell is always on. Security alerts and failed payments can't be turned off — they always come by email and to every device with notifications on. Service notices (terms, maintenance, security) always come by email. Reminders you set on an action always come.</p>
                 </template>
               </div>
             </div>
@@ -925,6 +942,8 @@ import Lnk from '../../components/Lnk.vue'
 import Inpt from '../../components/Inpt.vue'
 import ActionBtn from '../../components/ActionBtn.vue'
 import Select from '../../components/Select.vue'
+import ReminderInput from '../../components/ReminderInput.vue'
+import { toWriteReminders } from '../../scripts/core/reminders.js'
 import Modal from '../../components/Modal.vue'
 import TagInput from '../../components/TagInput.vue'
 import { DEFAULT_PRESETS } from '../../scripts/models/tagModel.js'
@@ -998,8 +1017,8 @@ const SECTIONS = [
     keywords: 'sessions devices logout active current' },
   { group: 'preferences', key: 'application', title: 'Application', description: 'How WhatsNextAction looks and works for you.',
     keywords: 'application theme dark light system position new items top bottom timezone time zone tags presets quick add reflect review weekly sidebar horizons focus areas goals vision purpose about version' },
-  { group: 'preferences', key: 'calendar', title: 'Calendar', description: 'Your week and working hours.',
-    keywords: 'calendar week start time format business hours days' },
+  { group: 'preferences', key: 'calendar', title: 'Calendar', description: 'Your week, working hours and default reminders.',
+    keywords: 'calendar week start time format business hours days reminder reminders default notification alert' },
   { group: 'preferences', key: 'notifications', title: 'Notifications', description: 'What we tell you, by email and on the web.',
     keywords: 'notifications email reminder daily digest next actions project announcements push web browser device phone' },
   { group: 'integrations', key: 'emailInbox', title: 'Email to Inbox', description: 'Forward emails straight into your Inbox.',
@@ -1932,12 +1951,14 @@ async function onDeviceToggle(e) {
   if (input.checked) {
     try {
       if (await notifications.enableDevice() === 'on') toaster.success('Notifications are on for this device.')
+      auth.refreshUser()
     } catch {
       toaster.push('Couldn\'t turn on notifications for this device. Check your connection and try again.')
     }
   } else {
     try {
       await notifications.disableDevice()
+      auth.refreshUser()
     } catch {
       toaster.push('Couldn\'t turn off notifications for this device. Check your connection and try again.')
     }
@@ -1980,6 +2001,16 @@ const businessDays = computed({
   get: () => settings.state.businessDays,
   set: (val) => settings.setBusinessDays(val).catch(() => toaster.push('Failed to save setting'))
 })
+
+const reminderDefaultRows = [
+  { kind: 'timed', key: 'reminderTimed', label: 'Reminder for timed actions', hint: 'Added when you schedule an action at a time. Change or remove it on the action.', testid: 'settings-reminder-timed' },
+  { kind: 'allDay', key: 'reminderAllDay', label: 'Reminder for all-day actions', hint: 'Added when you schedule an action without a time.', testid: 'settings-reminder-all-day' },
+]
+
+function onReminderDefault(kind, list) {
+  settings.setReminderDefault(kind, toWriteReminders(list)[0] ?? null)
+      .catch(() => toaster.push('Couldn\'t save your default reminder. Check your connection and try again.'))
+}
 
 const timeFormatOptions = [
   { value: '24h', label: '24-hour', testid: 'settings-timeformat-24h' },

@@ -20,6 +20,16 @@
                   :clearable="true"
               />
             </div>
+            <div class="form-group reminders-group" data-testid="schedule-reminders">
+              <label class="text-body-s fw-semibold reminders-label">Reminders</label>
+              <ReminderInput
+                  :model-value="reminders.lines.value"
+                  :all-day="!move.state.time"
+                  :date="move.state.date"
+                  :time="move.state.time"
+                  @update:model-value="reminders.edit"
+              />
+            </div>
           </template>
 
           <!-- Waiting For Modal -->
@@ -73,12 +83,15 @@ import { moveModel } from '../scripts/models/moveModel.js'
 import Btn from './Btn.vue'
 import DateTimeInput from './DateTimeInput.vue'
 import ConnectionPicker from './ConnectionPicker.vue'
+import ReminderInput from './ReminderInput.vue'
 import { OUTCOME_HELPER } from '../scripts/core/textUtils.js'
+import { useReminderDraft } from '../scripts/core/useReminderDraft.js'
 
 const move = moveModel()
 const dateTimeInput = ref(null)
 const waitingInput = ref(null)
 const outcomeInput = ref(null)
+const reminders = useReminderDraft(() => !move.state.time)
 
 const isValid = computed(() => {
   if (move.state.type === 'schedule') {
@@ -113,11 +126,13 @@ const confirmText = computed(() => {
 
 function onConfirm() {
   if (!isValid.value) return
+  if (move.state.type === 'schedule') move.state.reminders = reminders.submitValue()
   if (move.state.onConfirm) move.state.onConfirm()
 }
 
 watch(() => move.state.visible, (visible) => {
   if (visible) {
+    if (move.state.type === 'schedule') reminders.reset()
     nextTick(() => {
       if (move.state.type === 'schedule' && dateTimeInput.value) {
         dateTimeInput.value.focus()
@@ -137,13 +152,16 @@ watch(() => move.state.visible, (visible) => {
   inset: 0;
   background: var(--color-overlay);
   display: flex;
-  align-items: center;
-  padding-bottom: 48px;
+  align-items: flex-start;
+  padding: 16px 0 48px;
   justify-content: center;
+  overflow-y: auto;
   z-index: 99998;
 }
 
+/* Auto margins centre it and still let a dialog taller than the screen scroll from its top */
 .dialog {
+  margin: auto;
   background: var(--color-bg-primary);
   border-radius: 12px;
   padding: 24px;
@@ -159,6 +177,16 @@ watch(() => move.state.visible, (visible) => {
 
 .form-group {
   margin-bottom: 16px;
+}
+
+.reminders-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.reminders-label {
+  color: var(--color-text-primary);
 }
 
 .outcome-helper {

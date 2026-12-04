@@ -125,6 +125,18 @@
           <button v-if="form.deferType" type="button" class="text-body-s clarify-clear-btn" @click="clearDeferred">Clear</button>
         </div>
 
+        <!-- Reminders: only a scheduled date can have them -->
+        <div v-if="hasScheduledDate" class="clarify-field" data-testid="clarify-reminders">
+          <label class="text-body-s fw-semibold clarify-label">Reminders</label>
+          <ReminderInput
+              :model-value="reminders.lines.value"
+              :all-day="!form.deferTime"
+              :date="form.deferDate"
+              :time="form.deferTime"
+              @update:model-value="reminders.edit"
+          />
+        </div>
+
         <!-- Due Date (hidden when scheduled is selected — mutual exclusivity) -->
         <div v-if="form.deferType !== 'scheduled'" class="clarify-date-field">
           <label class="text-body-s fw-semibold clarify-label">Due</label>
@@ -162,6 +174,8 @@ import Btn from '../Btn.vue'
 import TagInput from '../TagInput.vue'
 import DateTimeInput from '../DateTimeInput.vue'
 import ConnectionPicker from '../ConnectionPicker.vue'
+import ReminderInput from '../ReminderInput.vue'
+import { useReminderDraft } from '../../scripts/core/useReminderDraft.js'
 
 const props = defineProps({
   initialData: {
@@ -192,6 +206,9 @@ const form = reactive({
   dueTime: null,
   delegate: null, // null | {kind:'connection', userId, email, label} | {kind:'text', value}
 })
+
+const hasScheduledDate = computed(() => form.deferType === 'scheduled' && !!form.deferDate)
+const reminders = useReminderDraft(() => !form.deferTime)
 
 const hasDelegate = computed(() => {
   const d = form.delegate
@@ -244,6 +261,7 @@ function onSubmit() {
     deferDuration: subStep.value === 'defer' ? form.deferDuration : null,
     dueDate: subStep.value === 'defer' ? form.dueDate : null,
     dueTime: subStep.value === 'defer' ? form.dueTime : null,
+    reminders: subStep.value === 'defer' && hasScheduledDate.value ? reminders.submitValue() : undefined,
     waitingFor: waitingForText,
     delegate: isDelegate && d?.kind === 'connection'
         ? { userId: d.userId, email: d.email }

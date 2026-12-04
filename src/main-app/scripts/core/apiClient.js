@@ -662,6 +662,8 @@ export async function clarifyToAction(stuffId, actionData) {
             body.scheduled_date = actionData.deferDate
             if (actionData.deferTime) body.scheduled_time = actionData.deferTime
             if (actionData.deferDuration) body.scheduled_duration = actionData.deferDuration
+            // Absent = the server applies the user's default reminder
+            if (actionData.reminders !== undefined) body.reminders = actionData.reminders
         } else if (actionData.deferType === 'start' && actionData.deferDate) {
             body.start_date = actionData.deferDate
             if (actionData.deferTime) body.start_time = actionData.deferTime
@@ -840,6 +842,7 @@ export async function updateAction(actionId, data) {
         if (data.waiting_since) body.waiting_since = data.waiting_since
         if (data.comments_json) body.comments_json = data.comments_json
         if (data.tags !== undefined) body.tags = data.tags
+        if (data.reminders !== undefined) body.reminders = data.reminders
 
         const res = await httpApi.put(`/v1/action/${actionId}`, body, {headers: authHeaders()})
         return res.data
@@ -907,11 +910,12 @@ export async function moveProjectAction(actionId, destination) {
     }
 }
 
-export async function deferAction(actionId, type, date, time = null, duration = null) {
+export async function deferAction(actionId, type, date, time = null, duration = null, reminders = undefined) {
     try {
         const body = { type, date, add_to_top: addToTop() }
         if (time) body.time = time
         if (type === 'scheduled' && time && duration) body.duration = duration
+        if (type === 'scheduled' && reminders !== undefined) body.reminders = reminders
         const res = await httpApi.post(`/v1/action/${actionId}/defer`, body, {headers: authHeaders()})
         return res.data || true
     } catch (err) {

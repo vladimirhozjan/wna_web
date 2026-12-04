@@ -92,8 +92,8 @@ export function authModel() {
                 } catch {
                     // Silently fail — user will be prompted to log in if needed
                 }
-            } else if (!currentUser.value.profile_limits && !profileReread) {
-                // Kept from before profiles: re-read once for name, picture and their limits
+            } else if ((!currentUser.value.profile_limits || !currentUser.value.reminder_limits) && !profileReread) {
+                // Kept from before profiles / reminders: re-read once for the fields and limits added since
                 profileReread = true
                 refreshUser()
             }
@@ -409,6 +409,7 @@ export function authModel() {
         googleSsoLogin,
         appleSsoLogin,
         loadUser,
+        refreshUser,
         setName,
         setPicture,
         removePicture,

@@ -166,6 +166,7 @@ async function onPushTurnOn() {
   try {
     const result = await notifications.enableDevice();
     notifications.markAnswered();
+    if (result === "on") auth.refreshUser();
     if (result === "on") toaster.success("Notifications are on for this device.");
     else if (result === "blocked") toaster.push("Notifications are blocked in this browser. To get them, allow them for this site in your browser settings.");
   } catch {
