@@ -1044,6 +1044,10 @@ function removeFromSource(data) {
   color: var(--color-text-tertiary);
 }
 
+.sidebar-user--active .sidebar-user__gear {
+  color: var(--color-action);
+}
+
 .sidebar-user__name {
   color: var(--color-text-primary);
   overflow: hidden;
