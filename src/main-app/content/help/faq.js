@@ -39,7 +39,7 @@ export const faq = [
   {
     question: 'How do I log out?',
     answer:
-      'You can log out from three places: the avatar dropdown in the top navigation bar, the Sidebar footer, or the Settings page under Sessions by ending your current session. A confirmation dialog will appear before you are signed out; if items you captured offline haven\'t synced yet, it tells you how many, and logging out deletes them from this device. Logging out in one tab logs you out of all open tabs automatically.',
+      'Open Settings — click your name at the bottom of the sidebar — and choose Log out at the end of the settings list. You can also end your current session under Settings → Sessions. A confirmation dialog will appear before you are signed out; if items you captured offline haven\'t synced yet, it tells you how many, and logging out deletes them from this device. Logging out in one tab logs you out of all open tabs automatically.',
   },
   {
     question: 'What are sessions and how do I manage them?',

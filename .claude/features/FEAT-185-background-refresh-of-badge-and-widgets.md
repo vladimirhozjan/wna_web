@@ -1,14 +1,10 @@
-# BUG-144 (web): assistant stays working when the live change beats the answer
+# FEAT-185 (web): Privacy Policy and Help text for the phone wake
 
-Parent: `../wna_orchestration/features/BUG-144-assistant-stays-working-when-live-change-beats-the-answer.md` (BUG-144) — design, contracts and flows live there; this slice is only this project's checklist.
+Parent: FEAT-185 (`../wna_orchestration/features/FEAT-185-background-refresh-of-badge-and-widgets.md`) — read its § Design (Boundaries, Contracts, Flows), § Data contract and § Work breakdown. This slice is the local checklist only; nothing of the parent is restated here.
 
 ## User flows (this project's part)
-- Free / Pro / Team owner / Team member (parent: same for all assistant users): send a message in the panel → the request
-  ends however fast (even before the `202` is handled) → the reply shows without a reload or leaving the chat. Web keeps a
-  change of its own request that arrives during the send or the conversation read and reads the request once on follow.
-- Admin: n/a — no assistant in the admin app.
-- Unauthenticated: n/a — the assistant needs a session.
-
+- Free / Pro / Team user, Team member: reads the updated Privacy Policy and the new Help entry; no behaviour change.
+- Admin: n/a — admin app untouched. Unauthenticated: the Privacy Policy is public and shows the new text.
 ## Checkbox legend (every box resolves to one of these — never leave a box you acted on as bare `[ ]`)
 - `[ ]` — **Not started.** Untouched; no work done yet. This is the generator default; once you act on
   a box, resolve it to one of the three below — do not leave it bare.
@@ -50,29 +46,16 @@ Parent: `../wna_orchestration/features/BUG-144-assistant-stays-working-when-live
    and their schedules, and new pages/routes. Specs describe what the code/config IS, never per-env rollout state: no "applied to dev", "not yet on prod", "to be applied" notes — the home for applied migration state is `wna_deploy/backend/db_tools/sql/*/MIGRATION_VERSION`, for deployed config `wna_deploy/backend/gce/config/<env>/` and `vm/wna/<env>/`.
 7. **Run only the NEW and directly-relevant tests — never the repo's full suite during slice work**
    (owner directive 2026-08-19). Scope every run to the tests you added or changed plus the directly
-   affected targets. The full regression suite is run by the OWNER before deploy — never by the implementer.
+   affected targets (e.g. one gtest binary via `ctest -R <target>`, one service's integration dir,
+   one platform module, a single spec file or TC by name). The full regression suite is run by the
+   OWNER before deploy — never by the implementer.
 8. **Test and verify LOCALLY only — never on dev/prod** (owner directive). Every run targets the
    local stack (local docker services, local web dev server, local mocks; ui-tests `BASE_URL` = local).
    Never deploy, never run tests against `dev.whatsnextaction.com` / `api-dev` / the VM, never add a
    "verify on dev" / "needs a dev deploy" step. A missing dev/prod run is never a reason for `[~]`.
-   A task closes on local tests alone.
+   A task closes on local tests alone — never wait for a dev or prod confirmation.
 
 ## Checklist
-- [x] W1 `src/main-app/scripts/models/assistantModel.js`: the early catcher per parent § Design → Contracts — a module-level list of
-  `{ ids: Set<string>, any: bool }`; `send()` pushes one right before `sendAssistantMessage` (after the existing `await
-  conversationPromise`) and removes it in its `finally`; `loadConversation()` pushes one before
-  `getAssistantConversation()` and removes it in the promise's `finally`; `applyConversation` gets the catcher and
-  calls `follow`; `send()` calls `follow(requestId, catcher)` where it calls `track(requestId)` today. The
-  `liveClient.subscribe` handler feeds every open catcher (`changes === null` or an `ai_request` entry with `id === null`
-  → `any`; else `String(c.id)` of each `ai_request` entry) before its existing early return, then runs as today.
-  `follow` schedules the read through the same debounced `readTimer` → `readRequest` the subscriber uses (extract it,
-  e.g. `scheduleRead()`). `reset()` empties the list. No extra read when the request was already tracked. 
-  Data: nothing new — existing `GET /v1/assistant/requests/{id}` and the `ai_request` live entry (`specs/api/api.md` §Poll request, §Live Updates); no backend box.
-  Verify: ui-tests U1 green.
-  Done: catcher list + open/close `assistantModel.js:83-94`; send opens `:186`, follows `:196`, closes `:202`;
-  `loadConversation` opens `:132`, closes `:140`, `applyConversation` follows `:126`; `follow` (`wasTracked`, one
-  read) `:234-238`; `scheduleRead` `:277-280` shared with the subscriber `:296`; feed before the early return
-  `:282-294`; `reset()` empties `:395`. `npm run build:main` green. Runtime proof is ui-tests U1 (TC-2773) — that
-  job's run; the fast-end order can't be forced by hand in Chrome (no UI change).
-- [x] Update `specs/api/api.md` §Poll request — one clause: a change that arrives before the client follows the request (during the send or the conversation read) is kept and read once the client follows it. (Parent § Contracts touched; shared with ios/android — whoever lands first writes it, the others confirm it is there.)
-  Done: `wna_orchestration/specs/api/api.md:8575-8576`.
+- [ ] **W1** Privacy Policy (`src/main-app/content/legal/privacy.md`) per parent § Legal impact: §5.13 Apple and Google bullets, the international-transfer sentence, "Last updated" → the release date. No ToS change, no `terms_version` bump, no change notice. Data: n/a — static text.
+- [ ] **W2** `src/main-app/content/help/faq.js` entry per parent § Help impact (right after "Can I use WhatsNextAction on my phone?", shown only while `APP_LIVE || BOTH_LIVE`; copy within the parent's listed points). Data: n/a — static text.
+- [ ] Landing / Pricing, `gettingStarted.js`, `bestPractices.js`: `[NA]` — parent says n/a (no headline, tier, price, limit, flow or term change). Screens: `[NA]` — parent § Screens is n/a, no screen change.

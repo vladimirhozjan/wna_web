@@ -51,7 +51,23 @@
               </button>
             </div>
           </div>
-          <p v-if="!visibleSections.length" class="settings-empty" data-testid="settings-no-match">No settings match “{{ searchQuery.trim() }}”.</p>
+          <div v-if="showLogOut" class="settings-nav-logout">
+            <div class="settings-nav-list" :class="{ card: isCompact }">
+              <button
+                  type="button"
+                  class="settings-nav-item"
+                  :class="isCompact ? 'text-body-m' : 'text-label'"
+                  data-testid="settings-logout"
+                  @click="logOut"
+              >
+                <span class="settings-nav-body">
+                  <span :class="{ 'fw-semibold settings-nav-title': isCompact }">Log out</span>
+                  <span v-if="isCompact" class="text-body-s color-text-secondary">Sign out of WhatsNextAction on this browser.</span>
+                </span>
+              </button>
+            </div>
+          </div>
+          <p v-if="!visibleSections.length && !showLogOut" class="settings-empty" data-testid="settings-no-match">No settings match “{{ searchQuery.trim() }}”.</p>
         </nav>
 
         <!-- Section pane (desktop) / section screen (≤ 1024px) -->
@@ -1054,6 +1070,15 @@ function openSection(key) {
   const to = { name: 'settings', query: { section: key } }
   if (isCompact.value) router.push(to)
   else router.replace(to)
+}
+
+const showLogOut = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase()
+  return !q || 'log out logout sign out'.includes(q)
+})
+
+async function logOut() {
+  if (await auth.logoutWithConfirm()) router.push({ name: 'landing' })
 }
 
 function onSearchEnter() {
@@ -2490,6 +2515,17 @@ async function onLogout() {
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+.settings-nav-group + .settings-nav-logout {
+  margin-top: 20px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.settings-page--compact .settings-nav-group + .settings-nav-logout {
+  padding-top: 0;
+  border-top: none;
 }
 
 .settings-nav .settings-empty {

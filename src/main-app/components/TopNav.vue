@@ -1,5 +1,5 @@
 <template>
-  <nav class="topnav">
+  <nav class="topnav" :class="{ 'topnav--reviewing': showReviewReturn }">
     <router-link to="/" class="topnav-left">
       <AppIcon />
       <span class="topnav-title" :class="{ 'dashboard-title': context === 'dashboard', 'topnav-title--live-paused': liveReconnecting }"><span class="topnav-title-primary">WhatsNext</span><span class="topnav-title-accent">Action</span></span>
@@ -44,6 +44,21 @@
 
     <!-- AUTHENTICATED -->
     <div v-else class="topnav-auth-right">
+      <Btn
+        v-if="showReviewReturn"
+        variant="outline"
+        size="sm"
+        class="review-return"
+        data-testid="review-return"
+        :aria-label="reviewReturnLabel"
+        :title="reviewReturnLabel"
+        @click="router.push({ name: 'review' })"
+      >
+        <ReviewIcon class="review-return__icon" />
+        <span class="text-label review-return__text">{{ reviewDone === reviewTotal ? "Finish review" : "Continue review" }}</span>
+        <span class="text-label review-return__count">{{ reviewDone }}/{{ reviewTotal }}</span>
+      </Btn>
+
       <QuickAddBtn ref="quickAddRef" class="quick-add-desktop" />
 
       <button
@@ -176,8 +191,11 @@ import SearchBox from "./SearchBox.vue";
 import SearchIcon from "../assets/SearchIcon.vue";
 import AppIcon from "../assets/AppIcon.vue";
 import AiIcon from "../assets/AiIcon.vue";
+import ReviewIcon from "../assets/ReviewIcon.vue";
 import { notificationInAppModel } from "../scripts/models/notificationInAppModel.js";
 import { assistantModel } from "../scripts/models/assistantModel.js";
+import { settingsModel } from "../scripts/models/settingsModel.js";
+import { reviewModel } from "../scripts/models/reviewModel.js";
 import { shortcutModel } from "../scripts/core/shortcutModel.js";
 import { liveClient, onLivePacket } from "../scripts/core/liveClient.js";
 
@@ -414,6 +432,19 @@ function onAiClick() {
   if (assistant.state.panelOpen) assistant.closePanel();
   else assistant.openPanel();
 }
+
+// Weekly Review in progress: one click back to /review from any dashboard page
+const settings = settingsModel();
+const review = reviewModel();
+const showReviewReturn = computed(() =>
+  props.context === "dashboard" &&
+  settings.state.loaded &&
+  settings.state.reviewEnabled &&
+  review.inReview.value &&
+  route.name !== "review");
+const reviewDone = computed(() => review.steps.value.filter(Boolean).length);
+const reviewTotal = computed(() => review.steps.value.length);
+const reviewReturnLabel = computed(() => `Weekly Review: ${reviewDone.value} of ${reviewTotal.value} steps done`);
 
 // C shortcut
 const shortcuts = shortcutModel();
@@ -784,6 +815,56 @@ onBeforeUnmount(() => {
   .dashboard .topnav-title,
   .dashboard .topnav-live-status {
     display: none;
+  }
+}
+
+/* ...and with the review control beside them */
+@media (max-width: 479px) {
+  .dashboard .topnav--reviewing .topnav-title,
+  .dashboard .topnav--reviewing .topnav-live-status {
+    display: none;
+  }
+}
+
+.review-return {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.review-return :deep(.base-btn__content) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.review-return__icon {
+  display: block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--color-action);
+}
+
+.review-return__count {
+  color: var(--color-text-tertiary);
+}
+
+@media (max-width: 1024px) {
+  .review-return__text {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard .review-return::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    min-width: 100%;
+    width: var(--touch-target-min);
+    height: var(--touch-target-min);
+    transform: translate(-50%, -50%);
   }
 }
 

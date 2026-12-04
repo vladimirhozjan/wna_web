@@ -9,14 +9,14 @@
               <span class="text-body-s color-text-secondary">Couldn't load your review progress.</span>
               <Btn variant="secondary" size="sm" @click="settings.load()">Retry</Btn>
             </template>
-            <Btn v-else-if="!inReview" variant="primary" size="sm" :loading="!settings.state.loaded || starting" @click="onStart">
+            <Btn v-else-if="!inReview" variant="primary" size="sm" :loading="!settings.state.loaded || starting" :disabled="settings.state.loading" @click="onStart">
               Start Review
             </Btn>
             <Btn
                 v-else
                 variant="primary"
                 size="sm"
-                :disabled="!allStepsComplete"
+                :disabled="!allStepsComplete || settings.state.loading"
                 :loading="completing"
                 :title="allStepsComplete ? undefined : 'Check every step to complete the review'"
                 @click="onComplete"
@@ -78,7 +78,7 @@
             <div class="review-step__checkbox">
               <AnimatedCheckbox
                   :checked="steps[index]"
-                  :disabled="!inReview || completing"
+                  :disabled="!inReview || completing || settings.state.loading"
                   @change="onToggle(index)"
               />
             </div>
@@ -98,7 +98,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import Btn from '../../components/Btn.vue'
 import TipTricks from '../../components/TipTricks.vue'
@@ -233,6 +233,11 @@ async function onComplete() {
     toaster.push('Couldn\'t complete the review. Try again.')
   }
 }
+
+// A review started or completed on another device shows as soon as the page opens
+onMounted(() => {
+  settings.load()
+})
 </script>
 
 <style scoped>

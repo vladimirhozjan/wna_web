@@ -7,7 +7,7 @@ export const bestPractices = [
   {
     title: 'The Two-Minute Rule',
     description:
-      'If an item takes less than two minutes to complete, do it immediately instead of tracking it. The overhead of organizing, reviewing, and re-engaging with a tiny task costs more time than just doing it. During Clarify, WhatsNextAction asks "Can you do this in less than 2 minutes?" — if yes, do it now and mark it done on the spot.',
+      'If an item takes less than two minutes to complete, do it immediately instead of tracking it. The overhead of organizing, reviewing, and re-engaging with a tiny task costs more time than just doing it. During Clarify, WhatsNextAction asks "How long will it take?" — choose Do it now and mark it done on the spot.',
   },
   {
     title: 'Keep Your Inbox at Zero',
@@ -22,7 +22,7 @@ export const bestPractices = [
   {
     title: 'Do a Weekly Review',
     description:
-      'The Weekly Review is what makes your system work long-term. Set aside 30–60 minutes each week to walk through all your lists. WhatsNextAction provides a guided six-step review: empty your Inbox, scan Next Actions for anything stale, follow up on Waiting For items, check that every Project has a next action, review Someday/Maybe for items ready to activate, and look ahead on your Calendar. When one of your Horizons of Focus is due — areas monthly, goals quarterly, vision and purpose yearly — a seventh step asks you to review them and check that each area and goal has a project. The Calendar step opens your Calendar, and your progress is saved until you complete the review. Enable it in Settings and create a recurring reminder so you never skip it.',
+      'The Weekly Review is what makes your system work long-term. Set aside 30–60 minutes each week to walk through all your lists. WhatsNextAction provides a guided six-step review: empty your Inbox, scan Next Actions for anything stale, follow up on Waiting For items, check that every Project has a next action, review Someday/Maybe for items ready to activate, and look ahead on your Calendar. When one of your Horizons of Focus is due — areas monthly, goals quarterly, vision and purpose yearly — a seventh step asks you to review them and check that each area and goal has a project. The Calendar step opens your Calendar, and your progress is saved until you complete the review — while it is in progress, Continue review at the top of every page takes you back to it. Enable it in Settings and create a recurring reminder so you never skip it.',
   },
   {
     title: 'Write Clear Next Actions',

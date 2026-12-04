@@ -158,22 +158,23 @@
 
     <div class="sidebar-footer">
 
-      <button v-if="auth.currentUser.value" type="button" class="sidebar-user" data-testid="sidebar-user" @click="router.push({ name: 'settings', query: { section: 'account' } })">
+      <button
+          v-if="auth.currentUser.value"
+          type="button"
+          class="sidebar-user"
+          :class="{ 'sidebar-user--active': route.path.startsWith('/settings') }"
+          data-testid="sidebar-user"
+          title="Settings"
+          @click="router.push({ name: 'settings' })"
+      >
         <UserAvatar :email="auth.currentUser.value.email" :name="auth.currentUser.value.name" :picture-url="auth.currentUser.value.picture_url" :size="32" />
         <span class="sidebar-user__info">
           <span v-if="auth.currentUser.value.name" class="text-label sidebar-user__name">{{ auth.currentUser.value.name }}</span>
           <span v-if="auth.currentUser.value.name" class="text-footnote sidebar-user__email">{{ auth.currentUser.value.email }}</span>
           <span v-else class="text-label sidebar-user__email">{{ auth.currentUser.value.email }}</span>
         </span>
+        <SettingsIcon class="sidebar-user__gear" />
       </button>
-
-      <SidebarMenuItem label="Settings" :to="{ name: 'settings' }">
-        <template #icon><SettingsIcon/></template>
-      </SidebarMenuItem>
-
-      <SidebarMenuItem label="Logout" @click="logout">
-        <template #icon><LogoutIcon/></template>
-      </SidebarMenuItem>
 
     </div>
   </aside>
@@ -200,7 +201,7 @@ import { overdueModel } from "../scripts/models/overdueModel.js";
 import { trashModel } from "../scripts/models/trashModel.js";
 import apiClient from "../scripts/core/apiClient.js";
 import { isNotConnection, recipientLabel, refreshConnections, notConnectionCopy } from "../scripts/core/notConnection.js";
-import { useRouter } from "vue-router";
+import { useRouter, useRoute } from "vue-router";
 
 import SidebarMenuItem from "./SidebarMenuItem.vue";
 import ContextFilter from "./ContextFilter.vue";
@@ -216,7 +217,6 @@ import ReferenceIcon from "../assets/ReferenceIcon.vue";
 import CompletedIcon from "../assets/CompletedIcon.vue";
 import TrashIcon from "../assets/TrashIcon.vue";
 import SettingsIcon from "../assets/SettingsIcon.vue";
-import LogoutIcon from "../assets/LogoutIcon.vue";
 import ReviewIcon from "../assets/ReviewIcon.vue";
 import HorizonIcon from "../assets/HorizonIcon.vue";
 import EngageIcon from "../assets/EngageIcon.vue";
@@ -280,6 +280,7 @@ function refreshAfterDrop(skipModel) {
   if (trashItems.value.length)    loadTrash({ reset: true }).catch(() => {})
 }
 const router = useRouter();
+const route = useRoute();
 const { daysSinceReview } = reviewModel();
 const settingsMdl = settingsModel();
 
@@ -318,11 +319,6 @@ const referenceLabel = computed(() => {
   const quota = formatBytes(stats.value.reference.quota_bytes);
   return `${used} / ${quota}`;
 });
-
-async function logout() {
-  const confirmed = await auth.logoutWithConfirm();
-  if (confirmed) router.push({ name: "landing" });
-}
 
 const SOURCE_TYPES = { stuff: 'STUFF', action: 'ACTION', project: 'PROJECT' };
 
@@ -996,7 +992,7 @@ function removeFromSource(data) {
 .sidebar-footer {
   margin-top: auto;
   border-top: 1px solid var(--color-border-light);
-  padding: 8px 0 0;
+  padding: 8px 0;
   display: flex;
   flex-direction: column;
 }
@@ -1011,6 +1007,7 @@ function removeFromSource(data) {
   border: none;
   cursor: pointer;
   text-align: left;
+  position: relative;
   transition: all 0.2s ease;
 }
 
@@ -1018,10 +1015,33 @@ function removeFromSource(data) {
   background: var(--color-bg-hover);
 }
 
+.sidebar-user--active,
+.sidebar-user--active:hover {
+  background: var(--color-bg-accent-light);
+}
+
+.sidebar-user--active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--color-action);
+}
+
 .sidebar-user__info {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  flex: 1;
+}
+
+.sidebar-user__gear {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-tertiary);
 }
 
 .sidebar-user__name {

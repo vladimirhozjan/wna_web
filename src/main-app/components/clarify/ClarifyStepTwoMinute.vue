@@ -1,28 +1,30 @@
 <template>
   <div class="clarify-step">
-    <h3 class="text-h4 fw-semibold clarify-step-question">Can you do this in under 2 minutes?</h3>
-    <p class="text-body-m clarify-step-hint">If it's quick, just do it now instead of tracking it.</p>
+    <h3 class="text-h4 fw-semibold clarify-step-question">How long will it take?</h3>
+    <p class="text-body-m clarify-step-hint">Anything under 2 minutes is faster to do than to track.</p>
 
     <div class="clarify-options">
       <button
           class="clarify-option"
-          @click="select(true)"
-      >
-        <div class="clarify-option-content">
-          <span class="text-body-l fw-semibold clarify-option-label">Yes, do it now</span>
-          <span class="text-body-s clarify-option-desc">Complete it right away</span>
-        </div>
-        <span class="text-body-s clarify-option-key">Y</span>
-      </button>
-      <button
-          class="clarify-option"
+          data-testid="clarify-two-minute-create"
           @click="select(false)"
       >
         <div class="clarify-option-content">
-          <span class="text-body-l fw-semibold clarify-option-label">No, create action</span>
-          <span class="text-body-s clarify-option-desc">Track it for later</span>
+          <span class="text-body-l fw-semibold clarify-option-label">Create action</span>
+          <span class="text-body-s clarify-option-desc">More than 2 minutes</span>
         </div>
-        <span class="text-body-s clarify-option-key">N</span>
+        <span class="text-body-s clarify-option-key">C</span>
+      </button>
+      <button
+          class="clarify-option"
+          data-testid="clarify-two-minute-now"
+          @click="select(true)"
+      >
+        <div class="clarify-option-content">
+          <span class="text-body-l fw-semibold clarify-option-label">Do it now</span>
+          <span class="text-body-s clarify-option-desc">Under 2 minutes</span>
+        </div>
+        <span class="text-body-s clarify-option-key">D</span>
       </button>
     </div>
   </div>
@@ -38,13 +40,14 @@ function select(canDoNow) {
 }
 
 function handleKeydown(e) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return
   const key = e.key.toLowerCase()
-  if (key === 'y') {
-    e.preventDefault()
-    select(true)
-  } else if (key === 'n') {
+  if (key === 'c') {
     e.preventDefault()
     select(false)
+  } else if (key === 'd') {
+    e.preventDefault()
+    select(true)
   }
 }
 
