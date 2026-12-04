@@ -935,7 +935,7 @@ const actionKeys = computed(() => {
   const canComplete = !isShared.value || isOwner.value
   const keys = []
   if (isSomeday.value && canComplete) keys.push('activate')
-  if (canComplete) keys.push('complete')
+  if (canComplete && !isSomeday.value) keys.push('complete')
   if (!isShared.value) keys.push('move', 'share')
   keys.push(isShared.value && !isOwner.value ? 'leave' : 'trash')
   return keys
@@ -963,7 +963,7 @@ const itemCommands = computed(() => {
   const commands = [brainstorm]
   if (!isShared.value || isOwner.value) {
     if (isSomeday.value) commands.push({ label: 'Activate', run: onActivate })
-    commands.push({ label: 'Complete', run: onComplete })
+    if (!isSomeday.value) commands.push({ label: 'Complete', run: onComplete })
   }
   if (!isShared.value) {
     commands.push(

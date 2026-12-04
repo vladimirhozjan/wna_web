@@ -147,7 +147,7 @@ export const faq = [
   {
     question: 'What is Someday/Maybe?',
     answer:
-      'Someday/Maybe is where you park ideas and possibilities that you are not ready to act on right now but do not want to forget. Stuff, actions, and projects can all live here. During your Weekly Review, scan this list to see if anything should be activated. Use the "Activate" button to move an item back to its original bucket when you are ready to act on it.',
+      'Someday/Maybe is where you park ideas and possibilities that you are not ready to act on right now but do not want to forget. Stuff, actions, and projects can all live here. During your Weekly Review, scan this list to see if anything should be activated. Use the "Activate" button to move an item back to its original bucket when you are ready to act on it. A project in Someday/Maybe can\'t be completed — activate it first.',
   },
   {
     question: 'What is the Waiting For list?',

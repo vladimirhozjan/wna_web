@@ -1,11 +1,12 @@
-# FEAT-184 (web): Privacy Policy and Help text for the widgets
+# BUG-152 (web): Complete on a Someday project
 
-Parent: FEAT-184 (`../wna_orchestration/features/FEAT-184-phone-widgets-counts-and-list-choice.md`) — read its § Screens, § Design (Boundaries, Contracts, Flows), § Data contract and § Work breakdown. This slice is the local checklist only; nothing of the parent is restated here.
-Execution: independent; no data, no backend dependency.
+Parent: BUG-152 — `../wna_orchestration/features/BUG-152-someday-project-complete-refused.md` (Design, Contracts, Flows, Data contract and Work breakdown live there; not restated here). Item IDs below are the parent's.
 
 ## User flows (this project's part)
-- Free / Pro / Team user, Team member: reads the updated Privacy Policy and Help entries; no behaviour change.
-- Admin: n/a — admin app untouched. Unauthenticated: the Privacy Policy is public and shows the new text.
+- Free / Pro / Team owner: opens a Someday project → Activate (primary), Move ⌄, Share, Trash; no Complete in the button row, ⋯ or Cmd/Ctrl+K "This item". Dragging a Someday project onto sidebar Completed is refused (parent Flows 1, 2).
+- Shared owner (legacy SOMEDAY): Activate · Trash.
+- Team member / Admin / Unauthenticated: n/a — a shared project cannot be in Someday; no admin surface.
+
 ## Checkbox legend (every box resolves to one of these — never leave a box you acted on as bare `[ ]`)
 - `[ ]` — **Not started.** Untouched; no work done yet. This is the generator default; once you act on
   a box, resolve it to one of the three below — do not leave it bare.
@@ -19,6 +20,13 @@ Execution: independent; no data, no backend dependency.
   does not apply to this project/role. State the reason (e.g. "GATE NOT MET — no live error reproduced,
   so the hygiene edit is intentionally skipped"; "n/a — no admin surface"). Does NOT block closure.
 
+## Checklist
+- [x] **W1** — `src/main-app/views/dashboard/ProjectDetailPage.vue:938` (row/⋯), `:966` (Cmd+K). Verified in Chrome :5173 on a Someday project: row Activate·Move·Share·Trash, ⋯ only Save as template (520px), Cmd+K This item has no Complete. `ProjectDetailPage.vue`: `actionKeys` (`:938`) pushes `'complete'` only when `canComplete && !isSomeday.value`; `itemCommands` (`:966`) adds Complete only when `!isSomeday.value`. Data: `state` from `GET /v1/project/{id}`, `/v1/project/pos/{n}`, `/v1/someday/pos/{n}`, `/v1/completed/pos/{n}` — all already emitted (parent Data contract rows 1–4); no backend box needed.
+- [x] `wna_orchestration/specs/features/wna-features.md:820-822` — Update `specs/features/wna-features.md` §9.2 Project Detail Page action buttons (`:815-820`).
+- [x] **W2** — `SidebarMenuItem.vue:51,64-66`, `Sidebar.vue:142`, `onDropToCompleted` PROJECT branch removed (`Sidebar.vue:869-873`). Verified in Chrome :5173: dragging the Someday project over Completed → no highlight, dragover not accepted; Trash still accepts (control). `SidebarMenuItem.vue`: optional prop `refuseDrop: { type: Function, default: null }`, `(item, sourceType) => boolean`, checked in `canAcceptDrop` (`:61`) — `true` for `drag.state.draggedItem` / `drag.state.sourceType` → `canAcceptDrop` false (no highlight, no `drop` emit). `Sidebar.vue` Completed item (`:138-142`) passes `(item, src) => src === 'someday' && item?.type === 'PROJECT'`; `onDropToCompleted` (`:856`) drops the `PROJECT` branch of the `someday` case (`:871-872`, falls to `return`). Data: `type` of `/v1/someday` rows (parent Data contract row 5, already emitted); no backend box needed.
+- [x] `wna_orchestration/specs/features/wna-features.md:292` — Update `specs/features/wna-features.md` §2 sidebar drag-drop targets (`:289`) — Completed refuses a Someday project.
+- [x] **W3** — `src/main-app/content/help/faq.js:150`. Help `src/main-app/content/help/faq.js` "What is Someday/Maybe?" (`:148-150`): append ` A project in Someday/Maybe can't be completed — activate it first.`
+- [NA] Existing tests directly affected: none (layout/behaviour change only for Someday projects; no existing web unit test asserts Complete there).
 
 ## Hard rules for the implementer
 1. **Do not tick a checkbox you haven't verified by re-reading the actual source.** Each `[x]` must
@@ -55,11 +63,9 @@ Execution: independent; no data, no backend dependency.
    local stack (local docker services, local web dev server, local mocks; ui-tests `BASE_URL` = local).
    Never deploy, never run tests against `dev.whatsnextaction.com` / `api-dev` / the VM, never add a
    "verify on dev" / "needs a dev deploy" step. A missing dev/prod run is never a reason for `[~]`.
-   A task closes on local tests alone — never wait for a dev or prod confirmation.
-
-
-## Checklist
-- [x] **W1** — `src/main-app/content/legal/privacy.md:442` (Android: Overdue, Today and Next counts; lock screen = these counts or a quick-add button), `:444` (iPhone copy: Overdue, Today and Next counts), `:3` Last updated December 4, 2026 (= ship date, already set); ToS untouched. Prerendered `/legal/privacy` shows both sentences. — `content/legal/privacy.md`: the Android and iPhone widget sentences and `**Last updated:**` per parent § Legal impact (Privacy Policy only; ToS unchanged, no `terms_version` bump).
-- [x] **W2** — `src/main-app/content/help/faq.js:411` ("…from the Share menu and a lock-screen widget"), `src/main-app/content/help/gettingStarted.js:51` ("add the Overview and Today widgets to your home screen and Quick Add to your lock screen"); iPhone entry and `APP_LIVE` answer unchanged. — `content/help/faq.js` (`BOTH_LIVE` answer) and `content/help/gettingStarted.js` (Android entry) per parent § Help impact.
-- [NA] Landing / Pricing: — parent § Landing / Pricing impact is n/a (no widget mention, no tier change).
-- [NA] Screens: — parent § Screens changes phone widgets only; no web UI.
+   The **deploy** slice always prepares BOTH environments — dev AND prod compose overrides, config.json, crontabs, scripts —
+   applies the change to the LOCAL stack itself (local migrations, local config), and writes the exact dev and prod
+   command lines as a section in `wna_deploy/backend/gce/PENDING-develop.md` / `PENDING-production.md`. Operator-only
+   steps (GCP/VM provisioning, applying migrations or config to dev/prod) are authored + locally/dry-run verified,
+   then marked `[NA] OPERATOR STEP — in PENDING-develop.md / PENDING-production.md §<ID>`. A task closes on
+   local tests alone — never wait for a dev or prod confirmation.

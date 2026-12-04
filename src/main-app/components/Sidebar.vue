@@ -139,6 +139,7 @@
           label="Completed"
           :to="{ name: 'completed' }"
           :accept-drop="['stuff', 'action', 'project', 'someday']"
+          :refuse-drop="(item, src) => src === 'someday' && item?.type === 'PROJECT'"
           @drop="onDropToCompleted"
       >
         <template #icon><CompletedIcon/></template>
@@ -868,8 +869,6 @@ async function onDropToCompleted(data) {
         await apiClient.completeStuff(data.id);
       } else if (data.type === 'ACTION') {
         await apiClient.completeAction(data.id);
-      } else if (data.type === 'PROJECT') {
-        await apiClient.completeProject(data.id);
       } else return;
     } else {
       return;

@@ -47,6 +47,8 @@ const props = defineProps({
   // Other route names that also highlight this item (pages reached from it without a sidebar entry)
   activeFor: { type: Array, default: () => [] },
   acceptDrop: { type: Array, default: () => [] },
+  // (item, sourceType) => true refuses that drag even when its sourceType is accepted
+  refuseDrop: { type: Function, default: null },
   count: { type: Number, default: 0 },
   badge: { type: String, default: null },
   badgeColor: { type: String, default: null },
@@ -60,7 +62,8 @@ const isOver = ref(false);
 
 const canAcceptDrop = computed(() => {
   if (!props.acceptDrop.length) return false;
-  return drag.state.isDragging && props.acceptDrop.includes(drag.state.sourceType);
+  if (!drag.state.isDragging || !props.acceptDrop.includes(drag.state.sourceType)) return false;
+  return !props.refuseDrop?.(drag.state.draggedItem, drag.state.sourceType);
 });
 
 const showDropTarget = computed(() => isOver.value && canAcceptDrop.value);
