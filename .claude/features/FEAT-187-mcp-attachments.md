@@ -1,10 +1,14 @@
-# BUG-154 (web): Phone list widget — Privacy Policy + Help text
+# FEAT-187 (web): Privacy Policy and Help text for MCP attachments
 
-Parent: BUG-154 — `../wna_orchestration/features/BUG-154-phone-list-widget-list-choice.md` (Design, Contracts, Flows, Data contract and Work breakdown live there; not restated here). Item IDs below are the parent's. Needs FEAT-184 closed or its slices done.
+Parent: FEAT-187 (`../wna_orchestration/features/FEAT-187-mcp-attachments.md`) — read its § Design (Boundaries, Contracts, Flows), § Data contract and § Work breakdown. This slice is the local checklist only; nothing of the parent is restated here.
+Execution: independent of backend (text only; ships with it).
 
 ## User flows (this project's part)
-- Free / Pro / Team user, Team member, Signed out: read the updated Privacy Policy and Help text (no behaviour change).
-- Admin: n/a — no admin surface.
+- Free / Pro / Team user, Team member: the Privacy Policy and Help → Getting Started tell them what the AI app can do with attachments and that a download link lasts 15 minutes.
+- Admin / unauthenticated: n/a — no admin surface; the legal pages are public text.
+
+## Screens
+n/a — parent § Screens: no app screen changes. No code path.
 
 ## Checkbox legend (every box resolves to one of these — never leave a box you acted on as bare `[ ]`)
 - `[ ]` — **Not started.** Untouched; no work done yet. This is the generator default; once you act on
@@ -18,13 +22,6 @@ Parent: BUG-154 — `../wna_orchestration/features/BUG-154-phone-list-widget-lis
 - `[NA]` — **Not applicable / intentionally not done.** A precondition/gate was not met, or the item
   does not apply to this project/role. State the reason (e.g. "GATE NOT MET — no live error reproduced,
   so the hygiene edit is intentionally skipped"; "n/a — no admin surface"). Does NOT block closure.
-
-
-## Checklist
-- [x] **W1** `content/legal/privacy.md`: the Android and iPhone widget sentences and `**Last updated:**` (= the ship date) per the parent's § Legal impact; no `terms_version` bump.
-  — Done: Android `src/main-app/content/legal/privacy.md:442`, iPhone `:444`; `**Last updated:** December 4, 2026` (`:3`, already the ship date); `terms_version` untouched. Rendered in `dist/main-app/_prerender/legal/privacy/index.html` after `npm run build:main` (green).
-- [x] **W2** `content/help/gettingStarted.js` (Android entry): "add the Overview and Today widgets" → "add the Overview and List widgets" per the parent's § Help impact.
-  — Done: `src/main-app/content/help/gettingStarted.js:51`; 0 matches of "Overview and Today widgets" left. The entry renders only when `BOTH_LIVE` is on (not in today's build).
 
 ## Hard rules for the implementer
 1. **Do not tick a checkbox you haven't verified by re-reading the actual source.** Each `[x]` must
@@ -67,3 +64,7 @@ Parent: BUG-154 — `../wna_orchestration/features/BUG-154-phone-list-widget-lis
    steps (GCP/VM provisioning, applying migrations or config to dev/prod) are authored + locally/dry-run verified,
    then marked `[NA] OPERATOR STEP — in PENDING-develop.md / PENDING-production.md §<ID>`. A task closes on
    local tests alone — never wait for a dev or prod confirmation.
+
+## Checklist
+- [x] **W1** Privacy + Help text — exactly the parent's § Legal impact and § Help impact edits (`wna_web/main/src/main-app/content/legal/privacy.md` §2.9 sentence + added download-link sentence, §Retention row, `**Last updated:**` = ship date; `help/gettingStarted.js` "Connecting an AI App" delete-list sentence + added attachments sentence). Verify: `npm run build` clean; the Privacy page and Help → Getting Started show the new sentences (local). — DONE: `src/main-app/content/legal/privacy.md:3` (Last updated: December 5, 2026), `:142` (§2.9 "except Reference files;" + download-link sentence), `:363` (retention row after Connected AI apps); `src/main-app/content/help/gettingStarted.js:126` ("…recurring actions, project templates and attachments." + attachments sentence). `npm run build:main` clean; prerendered `dist/main-app/_prerender/legal/privacy/index.html` and `…/help/getting-started/index.html` contain the new sentences.
+- [NA] **W2** Terms of Service, Landing / Pricing, faq.js / bestPractices.js / connectAi.js — n/a per the parent (§ Legal impact, § Landing / Pricing impact, § Help impact): no change.

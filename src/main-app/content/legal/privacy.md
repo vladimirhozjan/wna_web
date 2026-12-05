@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated:** December 4, 2026
+**Last updated:** December 5, 2026
 
 This Privacy Policy explains how **QubForge, tehnološke rešitve, d.o.o.** ("we", "us", "our") collects, uses, stores, and protects your personal data when you use the WhatsNextAction platform ("Service"). We are committed to protecting your privacy in accordance with the General Data Protection Regulation (EU) 2016/679 ("GDPR"), the Slovenian Personal Data Protection Act (ZVOP-2), and other applicable data protection laws.
 
@@ -139,7 +139,7 @@ If you disconnect Google Drive, the files stay in your Google Drive, but you can
 
 ### 2.9 Connected AI Apps
 
-If you connect an AI app (for example Claude or ChatGPT) to your account, available on all plans, we store for each connected AI app: the name the AI app gives itself, its return addresses, the date you connected it, the time it was last used, and a hashed access credential. The AI app can reach the content described in Section 2.2 except Reference files and attachments; it never reaches your settings, account or billing data.
+If you connect an AI app (for example Claude or ChatGPT) to your account, available on all plans, we store for each connected AI app: the name the AI app gives itself, its return addresses, the date you connected it, the time it was last used, and a hashed access credential. The AI app can reach the content described in Section 2.2 except Reference files; it never reaches your settings, account or billing data. When the AI app asks for an attachment, we make a download link for it that works for 15 minutes for anyone who has it; the link is then deleted.
 
 ### 2.10 Data We Do Not Collect
 
@@ -360,6 +360,7 @@ If any data transfer outside the EEA becomes necessary in the future, we will en
 | Days of use | Kept for the duration of your account; when you delete your account, they are kept without your identity |
 | Push notification subscription (push address, encryption keys; iPhone device token; Android registration token) | Deleted when you turn notifications off on that device (on the iPhone in iOS Settings and on Android in the phone's notification settings too, noticed the next time you open the app), sign out, the session ends or expires, the push service reports the address invalid, or you delete your account |
 | Connected AI apps (name, return addresses, connection and last-use time, hashed credential) | Kept until you remove the app, until its connection expires after the same period of non-use as a session, or until you delete your account; registrations by an AI app that never complete a connection are deleted after 24 hours |
+| Attachment download links (for a connected AI app or the AI assistant) | Stop working 15 minutes after they are made and are then deleted |
 | AI assistant conversation (messages and running summary) | Deleted 30 days after its last message, when you start a new conversation, or when you delete your account |
 | AI assistant memory | Kept until you edit or clear it, or delete your account |
 | AI credit balance and credit batches | Kept for the duration of your account; purchased credits expire 12 months after purchase. Invoices and payment records for credit packs follow the invoice row below |
