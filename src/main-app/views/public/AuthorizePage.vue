@@ -77,7 +77,7 @@ import ExclamationIcon from '../../assets/ExclamationIcon.vue'
 const CAN = [
   'See and change your Inbox, actions, projects, calendar, Horizons and the rest of your GTD lists',
   'Delegate actions, share projects, and invite or remove people — just as you can',
-  'Move items to Trash and restore them, and delete things that have no Trash: Horizons items, brainstorm ideas, recurring actions and project templates',
+  'Move items to Trash and restore them, and delete things that have no Trash: Horizons items, brainstorm ideas, recurring actions, project templates and attachments',
 ]
 const NETWORK_ERROR = "Couldn't reach WhatsNextAction. Check your connection and try again."
 
