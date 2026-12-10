@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated:** December 5, 2026
+**Last updated:** December 10, 2026
 
 This Privacy Policy explains how **QubForge, tehnološke rešitve, d.o.o.** ("we", "us", "our") collects, uses, stores, and protects your personal data when you use the WhatsNextAction platform ("Service"). We are committed to protecting your privacy in accordance with the General Data Protection Regulation (EU) 2016/679 ("GDPR"), the Slovenian Personal Data Protection Act (ZVOP-2), and other applicable data protection laws.
 
@@ -359,7 +359,7 @@ If any data transfer outside the EEA becomes necessary in the future, we will en
 | First-week activity (counts of captured and clarified items and the times they first reached the first-week goal) | Kept for the duration of your account; deleted with your account |
 | Days of use | Kept for the duration of your account; when you delete your account, they are kept without your identity |
 | Push notification subscription (push address, encryption keys; iPhone device token; Android registration token) | Deleted when you turn notifications off on that device (on the iPhone in iOS Settings and on Android in the phone's notification settings too, noticed the next time you open the app), sign out, the session ends or expires, the push service reports the address invalid, or you delete your account |
-| Connected AI apps (name, return addresses, connection and last-use time, hashed credential) | Kept until you remove the app, until its connection expires after the same period of non-use as a session, or until you delete your account; registrations by an AI app that never complete a connection are deleted after 24 hours |
+| Connected AI apps (name, return addresses, connection and last-use time, hashed credential) | Kept until you remove the app, until its connection expires after the same period of non-use as a session, or until you delete your account; an AI app's registration that never completes a connection is deleted after 90 days; a registration through which any user has connected is kept so that later users can connect, and holds no data about you |
 | Attachment download links (for a connected AI app or the AI assistant) | Stop working 15 minutes after they are made and are then deleted |
 | AI assistant conversation (messages and running summary) | Deleted 30 days after its last message, when you start a new conversation, or when you delete your account |
 | AI assistant memory | Kept until you edit or clear it, or delete your account |
