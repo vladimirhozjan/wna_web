@@ -147,6 +147,8 @@ function readTermsVersion() {
 
 export function createViteConfig(mode, envVars, appConfig) {
     let isProduction = mode === 'production'
+    // Localhost only; DEV_HOST=1 opens dev and preview to the network (e.g. a phone on the same Wi-Fi)
+    const host = process.env.DEV_HOST === '1' || 'localhost'
     const plugins = [...appConfig.plugins]
 
     if (isProduction) {
@@ -173,6 +175,7 @@ export function createViteConfig(mode, envVars, appConfig) {
         plugins,
 
         preview: {
+            host,
             port: appConfig.port,
             proxy: appConfig.proxy || {}
         },
@@ -196,7 +199,7 @@ export function createViteConfig(mode, envVars, appConfig) {
         },
 
         server: {
-            host: true,
+            host,
             proxy: appConfig.proxy || {}
         }
     }

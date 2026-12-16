@@ -86,8 +86,14 @@ The dev server uses Vite proxy to forward API requests:
 - main-app: `/v1/*` → `http://localhost:8000` (router_service), including the `/v1/live` WebSocket
 - admin-app: `/auth/*`, `/admin/*` → `http://localhost:8004` (admin_service)
 
-Both dev servers listen on all network interfaces, so a phone on the same Wi-Fi can open
-`http://<computer-LAN-IP>:6111` (Vite prints the `Network:` URL on start).
+The dev servers (and `vite preview`) listen on localhost only. To open one from another device,
+such as a phone on the same Wi-Fi, opt in with `DEV_HOST=1`:
+
+```bash
+DEV_HOST=1 npm run dev:main   # also listens on the LAN; Vite prints the `Network:` URL on start
+```
+
+Use it only on a trusted network: anyone who reaches a dev server can read the project's source files.
 
 ---
 
