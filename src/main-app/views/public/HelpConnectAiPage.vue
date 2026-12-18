@@ -21,7 +21,7 @@
               <span class="text-body-s address" data-testid="help-connect-ai-address">{{ mcpUrl }}</span>
               <Btn variant="secondary" size="sm" data-testid="help-connect-ai-copy" @click="copyAddress">{{ copied ? 'Copied!' : 'Copy' }}</Btn>
             </div>
-            <p class="text-footnote address-hint">You'll paste it in the steps below. It's the same address as in Settings → AI Apps.</p>
+            <p class="text-footnote address-hint">You'll paste it in the Claude steps below or in another AI app. ChatGPT doesn't need it. It's the same address as in Settings → AI Apps.</p>
           </div>
 
           <div
@@ -33,10 +33,12 @@
           >
             <h2 class="text-h3">{{ vendor.name }}</h2>
             <p class="text-body-s card-desc">{{ vendor.plan }}</p>
-            <p class="text-footnote last-checked" :data-testid="`help-connect-ai-last-checked-${vendor.id}`">Last checked: {{ lastChecked }}</p>
+            <p class="text-footnote last-checked" :data-testid="`help-connect-ai-last-checked-${vendor.id}`">Last checked: {{ formatDate(vendor.lastChecked) }}</p>
             <ol class="steps">
               <li v-for="(step, i) in vendor.steps" :key="i" class="text-body-s">
-                {{ i === 0 && !mcpConfigured ? 'Copy the address from Settings → AI Apps.' : step }}
+                <template v-if="i === 0 && vendor.addressStep && !mcpConfigured">Copy the address from Settings → AI Apps.</template>
+                <template v-else-if="typeof step === 'string'">{{ step }}</template>
+                <template v-else>{{ step.before }}<a :href="step.link.url" target="_blank" rel="noopener" class="step-link" :data-testid="`help-connect-ai-${vendor.id}-directory`">{{ step.link.text }}</a>{{ step.after }}</template>
               </li>
             </ol>
           </div>
@@ -108,7 +110,6 @@ const router = useRouter()
 const toaster = errorModel()
 const authMode = ref(null)
 const { mcp_url: mcpUrl, mcp_url_configured: mcpConfigured } = getDomains()
-const lastChecked = format(parseISO(connectAi.lastChecked), 'd MMMM yyyy')
 const copied = ref(false)
 const glamaFailed = ref(false)
 let copiedTimer = null
@@ -123,6 +124,7 @@ async function copyAddress() {
   copiedTimer = setTimeout(() => { copied.value = false }, 2000)
 }
 
+function formatDate(iso) { return format(parseISO(iso), 'd MMMM yyyy') }
 function contactSupport() { window.location.href = 'mailto:support@whatsnextaction.com' }
 function openAuth(mode) { authMode.value = mode }
 async function onSuccess() { authMode.value = null; router.push(await pendingShare().afterLogin({ name: 'engage' })) }
@@ -243,6 +245,15 @@ function onSuccessPasswordReset() { authMode.value = null; router.push({ name: '
   flex-direction: column;
   gap: 8px;
   color: var(--color-text-primary);
+}
+
+.step-link {
+  color: var(--color-link-text);
+  text-decoration: none;
+}
+
+.step-link:hover {
+  color: var(--color-link-hover);
 }
 
 .card-link {

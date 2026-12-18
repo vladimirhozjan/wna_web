@@ -672,7 +672,7 @@
                     <span class="settings-value email-address">{{ mcpUrl }}</span>
                     <Btn variant="secondary" size="sm" @click="copyAddress('mcp', mcpUrl)">{{ copied === 'mcp' ? 'Copied!' : 'Copy' }}</Btn>
                   </div>
-                  <p class="text-body-s settings-hint">Add this address as a connector in Claude, ChatGPT or any AI app that supports MCP. You'll be asked to sign in and allow access.</p>
+                  <p class="text-body-s settings-hint">Add this address as a connector in Claude or any other AI app that supports MCP. ChatGPT doesn't need it: install WhatsNextAction from the ChatGPT app directory. You'll be asked to sign in and allow access.</p>
                   <Lnk text="" link="Step-by-step guide" class="settings-guide-link" data-testid="settings-ai-apps-guide" @action="router.push({ name: 'help-connect-ai' })" />
                 </div>
 

@@ -266,7 +266,7 @@ export const faq = [
   {
     question: 'Can I use WhatsNextAction with Claude, ChatGPT or another AI?',
     answer:
-      'Yes, on every plan. Copy the address in Settings → AI Apps, add it as a connector in an AI app that supports MCP (such as Claude or ChatGPT), sign in and tap Allow access. The AI app then works with your lists on your instructions, with the same limits as the app. On shared projects it acts with your rights — if you have Read-only access, so does the AI app. For step-by-step setup in Claude or ChatGPT, see Help → Connect Your Own AI.',
+      'Yes, on every plan. In ChatGPT, install WhatsNextAction from the ChatGPT app directory, then sign in and tap Allow access. In Claude or another AI app that supports MCP, copy the address in Settings → AI Apps, add it as a connector, sign in and tap Allow access. The AI app then works with your lists on your instructions, with the same limits as the app. On shared projects it acts with your rights: if you have Read-only access, so does the AI app. For step-by-step setup in Claude or ChatGPT, see Help → Connect Your Own AI.',
   },
   {
     question: 'How do I disconnect an AI app?',

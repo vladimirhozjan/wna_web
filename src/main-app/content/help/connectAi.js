@@ -1,8 +1,8 @@
-// Vendor menus and plan limits change often: re-check both official help pages before editing, then bump lastChecked.
+// Vendor menus and plan limits change often: re-check that vendor's official help pages before editing its card, then bump its lastChecked.
 // Claude: https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp
-// ChatGPT: https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt
+// ChatGPT: https://help.openai.com/en/articles/11487775-apps-in-chatgpt (Connected apps in ChatGPT, read 2026-12-18)
+// ChatGPT: https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt (read 2026-12-18)
 export const connectAi = {
-    lastChecked: '2026-11-02',
     glama: {
         listingUrl: 'https://glama.ai/mcp/connectors/com.whatsnextaction/wna',
         badgeSrc: '/badges/glama-score.svg',
@@ -11,6 +11,8 @@ export const connectAi = {
         {
             id: 'claude',
             name: 'Claude',
+            lastChecked: '2026-11-02',
+            addressStep: true,
             plan: 'Works on every Claude plan. On Free you can add one custom connector. On Team and Enterprise, an owner adds the connector first; members then connect it.',
             steps: [
                 'Copy the address above.',
@@ -23,12 +25,18 @@ export const connectAi = {
         {
             id: 'chatgpt',
             name: 'ChatGPT',
-            plan: 'Works on ChatGPT Business, Enterprise and Edu, on the web only — there an admin or owner adds the connector. On Pro the app can read your lists but not change them; other plans can\'t add custom connectors yet.',
+            lastChecked: '2026-12-18',
+            plan: 'WhatsNextAction is in the ChatGPT app directory. Whether you can use it depends on your ChatGPT plan, region, workspace and role. If ChatGPT shows Disabled by admin, ask your workspace admin to review the app.',
             steps: [
-                'Copy the address above.',
-                'In ChatGPT on the web, open Plugins, choose + and then Add custom MCP server.',
-                'Enter WhatsNextAction as the name, paste the address under Connection and choose OAuth for authentication.',
-                'Tick I understand and want to continue, then choose Create as a plugin.',
+                {
+                    before: 'Open ',
+                    link: {
+                        text: 'WhatsNextAction in the ChatGPT app directory',
+                        url: 'https://chatgpt.com/plugins/plugin_asdk_app_6b02bac6eb0c81918bc0fdb4bf5c19aa',
+                    },
+                    after: ', or in ChatGPT open Settings → Plugins and select WhatsNextAction.',
+                },
+                'Choose Install plugin if shown, then Connect.',
                 'WhatsNextAction opens: sign in if needed, check that ChatGPT is the app asking, and tap Allow access.',
                 'In a new chat, type @, pick WhatsNextAction and ask, for example, "Add \'Call the dentist\' to my Inbox."',
             ],
