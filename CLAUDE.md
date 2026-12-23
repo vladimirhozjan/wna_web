@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Context
 
-**WNA** is a GTD (Getting Things Done) productivity platform implementing David Allen's methodology. This repo is the Vue.js frontend; the backend is a separate C++20 microservices repo (`../wna_backend/`).
+**WNA** is a GTD (Getting Things Done) productivity platform implementing David Allen's methodology. This repo is the Vue.js frontend; the backend is a separate C++20 microservices repo (`../../wna_backend/`).
 
 **Version roadmap**: see wna_orchestration/roadmap.md (canonical).
 
@@ -21,9 +21,9 @@ GTD domain model (entities, rules, clarify workflow) is a shared fact — see
 
 ```bash
 npm ci                    # Install dependencies
-npm run dev:main          # Start main-app dev server (http://localhost:6111)
+npm run dev:main          # Start main-app dev server (http://localhost:5173)
 npm run dev:admin         # Start admin-app dev server (http://localhost:7111)
-npm run build:main        # Build main-app → dist/main-app/
+npm run build:main        # Build main-app → dist/main-app/, then pre-render the public pages (config/prerender.js)
 npm run build:admin       # Build admin-app → dist/admin-app/
 npm run clean             # Remove dist folder
 ```
@@ -38,8 +38,8 @@ Both apps are independent — no shared components or models. They share only bu
 
 ### Key Configuration
 
-- **App selection**: `APP=main-app` or `APP=admin-app` (set in scripts or `.env.*` files)
-- **Path aliases**: `@/` → `src/`, `@main/` → `src/main-app/`, `@admin/` → `src/admin-app/`
+- **App selection**: `APP=main-app` or `APP=admin-app` (set by the npm scripts)
+- **Imports**: relative paths. Don't use the `@/`, `@main/`, `@admin/` aliases: `config/vite.core.js` resolves them under `config/src/`, which doesn't exist
 - **Runtime config**: API domain comes from `window.RUNTIME_CONFIG.API_DOMAIN`. Dev fallback is empty string (uses Vite proxy to `http://localhost:8000`)
 - **Vite proxy**: main-app proxies `/v1/*` → `localhost:8000` (router_service). admin-app proxies `/auth/*`, `/admin/*` → `localhost:8004` (admin_service)
 
@@ -63,62 +63,32 @@ src/main-app/
 │   │   ├── upgradeModel.js         # Tier limit / upgrade modal
 │   │   ├── flagsModel.js           # Feature flags
 │   │   └── ...                     # dateUtils, rruleUtils, calendarLayout, haptics, etc.
-│   └── models/                     # Domain state (25 singleton models)
+│   └── models/                     # Domain state: singleton models, named after their list or entity
 │       ├── stuffModel.js           # Inbox items
-│       ├── nextActionModel.js      # Next actions list
-│       ├── projectModel.js         # Projects
-│       ├── todayModel.js           # Today's actions
-│       ├── calendarModel.js        # Calendar data
-│       ├── waitingModel.js         # Waiting for items
-│       ├── somedayModel.js         # Someday/maybe items
-│       ├── completedModel.js       # Completed items
-│       ├── trashModel.js           # Trash
-│       ├── overdueModel.js         # Overdue actions
-│       ├── recurringModel.js       # Recurring action templates
-│       ├── tagModel.js             # Tags
-│       ├── referenceModel.js       # Reference file manager
-│       ├── referenceTrashModel.js  # Reference trash
-│       ├── attachmentListModel.js  # Attachments
 │       ├── clarifyModel.js         # Clarify workflow state machine
-│       ├── moveModel.js            # Move/reorder items
-│       ├── dragModel.js            # Drag & drop state
 │       ├── contextModel.js         # Active context tag filter
-│       ├── engageModel.js          # Engage dashboard data
-│       ├── reviewModel.js          # Weekly review state
-│       ├── settingsModel.js        # User settings
-│       ├── notificationModel.js    # Notification preferences
-│       ├── themeModel.js           # Light/dark theme
-│       └── statsModel.js           # Dashboard statistics
+│       ├── statsModel.js           # Dashboard statistics
+│       └── ...
 ├── views/
-│   ├── dashboard/                  # 18 authenticated pages
-│   │   ├── InboxPage.vue, StuffDetailPage.vue
-│   │   ├── NextPage.vue, ActionDetailPage.vue
-│   │   ├── TodayPage.vue, CalendarPage.vue
-│   │   ├── ProjectsPage.vue, ProjectDetailPage.vue
-│   │   ├── WaitingForPage.vue, SomedayPage.vue
-│   │   ├── ReferencePage.vue, CompletedPage.vue, TrashPage.vue
-│   │   ├── EngagePage.vue, ReviewPage.vue, OverduePage.vue
-│   │   ├── RecurringDetailPage.vue, SettingsPage.vue
-│   └── public/                     # 9 public pages
-│       ├── LandingPage.vue, PricingPage.vue
-│       ├── HelpPage.vue, HelpFaqPage.vue, HelpGettingStartedPage.vue, HelpBestPracticesPage.vue
-│       ├── LegalPage.vue, VerifyEmailPage.vue, GoogleSsoPage.vue
-└── components/
-    ├── 40 top-level components     # Btn, Inpt, Item, ItemList, Modal, Sidebar, TopNav, etc.
-    ├── calendar/                   # 11 calendar components
-    ├── clarify/                    # 9 clarify workflow components
-    └── reference/                  # 11 reference file manager components
+│   ├── dashboard/                  # Authenticated pages
+│   └── public/                     # Public pages (landing, pricing, help, legal, SSO, verify email)
+└── components/                     # Shared: Btn, Inpt, Item, ItemList, Modal, Sidebar, TopNav, etc.
+    ├── calendar/
+    ├── canvas/
+    ├── clarify/
+    ├── public/
+    └── reference/
 ```
 
 ### Key Components
 
 - **Item** — Reusable list item with checkbox, inline title editing, drag support, and actions slot. Click title to edit inline (Enter/blur saves, Escape cancels). Actions visible on hover (always visible on touch).
 - **ItemList** — Wrapper for Item lists with loading states, empty states, infinite scroll, and drag-to-reorder.
-- **ClarifyPanel** — Multi-step wizard for clarifying inbox items into actions/projects/reference/someday. Uses `clarifyModel` singleton. Modes: `inline`, `modal`, `fullscreen`.
-- **Btn** — Button with variants: `primary`, `ghost`, `danger`, `ghost-danger`, `icon`. Sizes: `sm`, `md`, `lg`.
+- **ClarifyPanel** — Multi-step wizard for clarifying inbox items into actions/projects/reference/someday. Uses `clarifyModel` singleton. Modes: `inline`, `modal`, `sheet`.
+- **Btn** — Button with variants: `primary`, `secondary`, `outline`, `ghost`, `danger`, `ghost-danger`, `icon`, `link`. Sizes: `sm`, `md`, `lg`.
 - **Inpt** — Input field with label and error display.
 - **DateTimeInput** — Date/time/duration input. Props: `date`, `time`, `duration`, `withDate`, `withDuration`, `clearable`, `disabled`.
-- **QuickAddBtn** — Floating quick-add button for mobile, inline input for desktop. Always captures to inbox.
+- **QuickAddBtn** — Quick Add button in TopNav that expands into `CaptureBar` (variants `inbox`, `quick`, `fab`). Captures to inbox.
 - **ConfirmDialog** — Modal for critical actions. Uses `confirmModel` singleton.
 - **ErrorToaster** — Toast notifications. Error (red) and success (green) via `errorModel`.
 
@@ -158,6 +128,7 @@ View → Model → apiClient → httpApi (Axios)
 - **httpApi.js** — Axios instance with auto-refresh interceptor (refreshes JWT 60s before expiry)
 - **apiClient.js** — Named async functions with error normalization, returns data
 - **Models** — Call apiClient, manage reactive state, handle loading/error
+- **liveClient.js** — WebSocket on `/v1/live`; pages and lists re-read when it reports a change
 
 ### Backend API
 
@@ -213,10 +184,10 @@ Guidelines to reduce common LLM coding mistakes. They bias toward caution over s
 Don't assume. Don't hide confusion. Surface tradeoffs.
 
 Before implementing:
-- State your assumptions explicitly. If uncertain, ask — and wait for the answer; never proceed on defaults or best judgment.
+- State your assumptions explicitly. Decide technical, process and test questions inside this repo yourself and report the choice.
 - If multiple interpretations exist, present them — don't pick silently.
 - If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
+- If the specs, the rules and earlier decisions don't settle what the product should do, stop, name what's unclear and ask the owner. The same goes for a risk to data, payment or security.
 
 ### 2. Simplicity First
 Minimum code that solves the problem. Nothing speculative.
@@ -287,13 +258,13 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ### Dependency Policy
 - **Minimize dependencies** — prefer vanilla JS/CSS
 - No state management libraries (Pinia/Vuex), no CSS frameworks (Tailwind/Bootstrap), no heavy UI component libraries
-- Current deps: vue 3.5, vue-router 4.6, axios 1.13, date-fns 4.1, chart.js 4.5, vue-chartjs 5.3, vue-draggable-plus 0.6, marked 17.0, qrcode 1.5, html2canvas 1.4, jspdf 4.2
+- Current deps and versions: `package.json`
 
 ## Tech Constraints
 
 - **Node**: ^20.19.0 || >=22.12.0
 - **No .env files** — runtime config via `window.RUNTIME_CONFIG` injected by `/config.js`
-- **No SSR** — pure client-side SPAs served by Nginx
+- **No SSR** — client-side SPAs served by Nginx; `build:main` also saves pre-rendered HTML of the public pages to `dist/main-app/_prerender/`
 - **Code splitting**: Route-level lazy loading via dynamic `import()`
 - **Fonts**: Libre Bodoni (serif headings), Montserrat (body/UI)
 - **No utility classes** beyond a small set of text/color helpers
@@ -304,10 +275,9 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 - **Bundle size**: Main-app main chunk exceeds 500 KB. Needs `manualChunks` or more aggressive code splitting
 - **No automated tests**: Zero unit/component/E2E tests. Manual testing only
-- **apiClient.js size**: Main-app is ~1,700 lines in a single file. Could split by domain
+- **apiClient.js size**: Main-app is ~2,900 lines in a single file. Could split by domain
 - **Code duplication**: Both apps implement identical base components (Btn, Inpt, Modal, etc.) independently
-- **No offline/optimistic updates**: All mutations wait for server response
-- **No WebSocket/real-time**: Dashboard uses setInterval polling (30s)
+- **Limited offline/optimistic updates**: Offline, only inbox captures are queued (`captureQueue.js`). Some edits update the UI first and roll back on error; the rest wait for the server
 
 ## Related Docs
 
@@ -318,47 +288,3 @@ All specs are centralized in `wna_orchestration` (this repo keeps no spec copies
 - `wna_orchestration/roadmap.md` — Roadmap
 - `wna_orchestration/specs/features/wna-features.md` — Complete user-facing feature documentation
 - `wna_orchestration/specs/tests/wna-test-cases.md` — QA manual test cases
-
-<!-- fil:begin -->
-## Fil code graph
-
-Rules:
-1. For structural questions run fil first (`fil find`, `show`, `callers`,
-   `callees`, `path`, `impact`, `areas`). Use grep only for literal strings,
-   log messages and config keys.
-2. After editing files run `fil update` and `fil index --changed`, unless the fil
-   hook is installed (it runs both in the background).
-3. Read only the files and line ranges fil points to.
-4. An empty `callers` result is not proof that code is unused: dynamic dispatch,
-   runtime-registered callbacks and callers outside the workspace are invisible.
-5. Results are capped at 50 rows; use `--limit N` or `--all` for more.
-
-Commands:
-- `fil find "<pattern>" [--limit N|--all]` - declarations by name, prefix or glob
-- `fil show <symbol> [--body]` - declaration, signature, calls and callers;
-  `--body` prints the source lines (instead of `grep -A N 'fun X'`)
-- `fil outline <file>` - declarations of one file in line order (instead of
-  `grep -n 'fun ' File.kt`)
-- `fil callers <symbol> [-d depth]` - who calls it
-- `fil callees <symbol> [-d depth]` - what it calls
-- `fil path <a> <b>` - how two symbols are connected
-- `fil impact --file <path>` - blast radius, routes and covering tests
-- `fil routes [--hops]` - HTTP routes (method, path, handler, filters) and
-  service-to-service requests; `fil path <service> <service>` shows the hop
-- `fil areas` - areas and hubs
-- `fil info` - index build id and size
-- `fil index --changed` - refresh the compiler index for changed files (seconds);
-  rows marked (precise) come from it, other provenance means the fallback
-  (file changed since, or no indexer); `fil index` rebuilds it fully
-
-
-Workspace scope:
-- Queries default to the current repository.
-- `--repo <name>` queries another member; `--workspace` searches all members.
-- Members: Dictara, Fil, Pointeuse, Sablier, docker_test, drogon, marketing, nh_hp_bot, pytools, quantum-bitcoin-presentation, qubforge-site, vcpkg, wna-ui-tests, wna_android, wna_backend, wna_deploy, wna_ios, wna_orchestration, wna_web/main
-
-Output is one record per line: `path:line  qualified.name  [kind]  (provenance)`.
-`inferred` means resolved statically, `ambiguous` means more than one candidate
-and no target was chosen. Use `--json` for machine-readable output. `fil info`
-shows which binary built the index; an older index rebuilds itself.
-<!-- fil:end -->

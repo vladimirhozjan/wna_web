@@ -3,10 +3,8 @@ description: Implement a feature/bug slice in this repo from its local feature f
 argument-hint: <FEAT-or-BUG-id, e.g. FEAT-014>
 ---
 Obey this repo's CLAUDE.md (code style, rules, memories) at all times. "This repo" means the sibling
-you are invoked in (here: `wna-web`) — NOT `wna_orchestration`. Only `wna-web/CLAUDE.md` governs
-your behavior.
-
-Code lookups (owner, 2026-11-09): for structural questions (where is X declared, who calls X, what does X call, what does a change touch) run `fil find|show|callers|callees|impact` FIRST, with `--repo <name>` for a sibling; then read only the lines it points to. Do not `grep -rn "func X"` / `"var X"` / `"class X"` for declarations or usages. Use grep only for literal strings, log messages, config keys and docs.
+you are invoked in (here: `wna-web`) — NOT `wna_orchestration`. Of the two
+repos' `CLAUDE.md` files follow `wna-web/CLAUDE.md`; the owner's global rules still apply.
 
 Implement $ARGUMENTS in this repo.
 
@@ -18,12 +16,11 @@ Implement $ARGUMENTS in this repo.
    need exists nowhere in the slice or orchestration, STOP and ask.
    Big orchestration files (`specs/**`, `roadmap.md`, `decisions.md`): locate the § with `grep -n` and
    read only that range — never the whole file.
-2. Implement the slice's checklist, ticking items as you complete them. Write tests. Get the repo's
-   CI gates green (build, types, tests, sanitizers/linters per CLAUDE.md) before calling it done.
-3. Check all items in the checklist that were done
+2. Implement the slice's checklist, ticking items as you complete them. This repo has no automated tests,
+   linter or type check: verify as CLAUDE.md § Goal-Driven Execution says before calling it done.
 
 Rules:
-- If the slice is unclear, missing, or conflicts with the actual code, STOP and ask me in ONE batch
+- If the slice is unclear, missing, or conflicts with the actual code, STOP and ask me, each open point as its own item under `## Questions`,
   before writing code. Don't guess and don't invent spec.
 - If the same failure (same root cause) is still red after 2 fix attempts, STOP and bring me the cause
   and the options — don't try a third.
